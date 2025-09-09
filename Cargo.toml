@@ -1,0 +1,17 @@
+[package]
+name = "password-validation-rs"
+version = "0.1.0"
+edition = "2024"
+authors = ["Pedro Lozano <pedro.lozano@fatec.sp.gov.br>"]
+description = "A Rust library for validating password strength and complexity."
+license = "MIT"
+repository = ""
+
+[dependencies]
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.141"
+tokio = { version = "1.47.0", features = ["full"] }
+log = "0.4.27"
+tracing-subscriber = "0.3.19"
+anyhow = "1.0.98"
+axum = "0.8.4"
