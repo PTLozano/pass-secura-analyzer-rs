@@ -1,3 +1,4 @@
+pub mod validate_invalid_char_handler;
 pub mod validate_max_char_length_handler;
 pub mod validate_max_repeated_char_handler;
 pub mod validate_min_char_length_handler;
@@ -7,50 +8,72 @@ use std::{collections::HashMap, fmt::Display};
 
 use crate::domain::models::complexity::Complexity;
 
-pub trait Handler<'a> {
-    fn set_next(&mut self, next: Box<dyn Handler<'a>>, complexity: &'a Complexity);
+pub trait Handler {
+    fn execute(
+        &mut self,
+        char_map: &HashMap<char, u16>,
+        complexity: &Complexity,
+    ) -> Result<bool, ValidationError> {
+        let result = self.handle(char_map, complexity);
 
-    fn handle(&self, char_map: &HashMap<char, u16>) -> Result<bool, ErrorHandler>;
+        if result.is_err() {
+            return result;
+        }
 
-    // fn execute(&mut self, patient: &mut Patient) {
-    //     self.handle(patient);
+        if let Some(next) = &mut self.next() {
+            return next.execute(char_map, complexity);
+        }
 
-    //     if let Some(next) = &mut self.next() {
-    //         next.execute(patient);
-    //     }
-    // }
+        Ok(true)
+    }
+
+    fn next(&mut self) -> &mut Option<Box<dyn Handler>>;
+
+    fn handle(
+        &self,
+        char_map: &HashMap<char, u16>,
+        complexity: &Complexity,
+    ) -> Result<bool, ValidationError>;
 }
 
-pub enum ErrorHandler {
-    InvalidChar,
+pub fn into_next(handler: impl Handler + Sized + 'static) -> Option<Box<dyn Handler>> {
+    Some(Box::new(handler))
+}
+
+pub enum ValidationError {
+    InvalidChar(String),
     MaximumCharLength(String, u16),
     MaximumRepeatedCharLength(String, u16),
     MinimumCharLength(String, u16),
     MinimumRepeatedCharLength(String, u16),
 }
 
-impl Display for ErrorHandler {
+impl Display for ValidationError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ErrorHandler::InvalidChar => {
-                write!(f, "Senha inválida, contém caracteres não permitidos")
+            ValidationError::InvalidChar(value) => {
+                write!(
+                    f,
+                    "A senha não pode conter um dos seguintes caracteres \"{}\"",
+                    value
+                )
             }
-            ErrorHandler::MaximumCharLength(identifier, value) => write!(
+            ValidationError::MaximumCharLength(identifier, value) => write!(
                 f,
                 "A senha deve conter no máximo {} caracter(es) válido(s) para {}",
                 value, identifier
             ),
-            ErrorHandler::MaximumRepeatedCharLength(identifier, value) => write!(
+            ValidationError::MaximumRepeatedCharLength(identifier, value) => write!(
                 f,
                 "Quantidade máxima de caracteres iguais é de {} para {}",
                 value, identifier
             ),
-            ErrorHandler::MinimumCharLength(identifier, value) => write!(
+            ValidationError::MinimumCharLength(identifier, value) => write!(
                 f,
                 "A senha deve conter no mínimo {} caracter(es) válido(s) para {}",
                 value, identifier
             ),
-            ErrorHandler::MinimumRepeatedCharLength(identifier, value) => write!(
+            ValidationError::MinimumRepeatedCharLength(identifier, value) => write!(
                 f,
                 "Quantidade mínima de caracteres iguais é de {} para {}",
                 value, identifier

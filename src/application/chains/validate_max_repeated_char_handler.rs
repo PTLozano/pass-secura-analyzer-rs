@@ -1,36 +1,52 @@
 use log::warn;
 use std::collections::HashMap;
 
-use crate::{application::chains::Handler, domain::models::complexity::Complexity};
+use crate::{
+    application::chains::{Handler, into_next},
+    domain::models::complexity::Complexity,
+};
 
-pub struct ValidateRepeatedCharHandler<'a> {
-    next: Option<(Box<dyn Handler<'a>>, &'a Complexity)>,
+pub struct ValidateMaximumRepeatedCharHandler {
+    next: Option<Box<dyn Handler>>,
 }
 
-impl<'a> Handler<'a> for ValidateRepeatedCharHandler<'a> {
-    fn set_next(&mut self, next: Box<dyn Handler<'a>>, complexity: &'a Complexity) {
-        self.next = Some((next, complexity));
+impl ValidateMaximumRepeatedCharHandler {
+    pub fn new() -> Self {
+        Self { next: None }
     }
 
-    fn handle(&self, char_map: &HashMap<char, u16>) -> Result<bool, super::ErrorHandler> {
-        if let Some((ref handle, ref complexity)) = self.next {
-            if complexity.enabled
-                && let Some(length) = complexity.maximum_repeat_char_count
-            {
-                let sum = char_map.values().sum();
-
-                if length > sum {
-                    return Err(super::ErrorHandler::MaximumRepeatedCharLength(
-                        complexity.identifier.to_owned(),
-                        length,
-                    ));
-                }
-            } else {
-                warn!("Complexidade {} não ativada", complexity.identifier);
-            }
-
-            return handle.handle(char_map);
+    pub fn set_next(next: impl Handler + 'static) -> Self {
+        Self {
+            next: into_next(next),
         }
+    }
+}
+
+impl Handler for ValidateMaximumRepeatedCharHandler {
+    fn next(&mut self) -> &mut Option<Box<dyn Handler>> {
+        &mut self.next
+    }
+
+    fn handle(
+        &self,
+        char_map: &HashMap<char, u16>,
+        complexity: &Complexity,
+    ) -> Result<bool, super::ValidationError> {
+        if complexity.enabled
+            && let Some(length) = complexity.maximum_repeat_char_count
+        {
+            let sum = char_map.values().sum();
+
+            if length > sum {
+                return Err(super::ValidationError::MaximumRepeatedCharLength(
+                    complexity.identifier.to_owned(),
+                    length,
+                ));
+            }
+        } else {
+            warn!("Complexidade {} não ativada", complexity.identifier);
+        }
+
         Ok(true)
     }
 }

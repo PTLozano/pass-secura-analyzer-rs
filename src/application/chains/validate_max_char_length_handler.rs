@@ -1,42 +1,52 @@
 use log::warn;
 use std::collections::HashMap;
 
-use crate::{application::chains::Handler, domain::models::complexity::Complexity};
+use crate::{
+    application::chains::{Handler, into_next},
+    domain::models::complexity::Complexity,
+};
 
-pub struct ValidateBiggerThanMinimumCharLengthHandler<'a> {
-    next: Option<(Box<dyn Handler<'a>>, &'a Complexity)>,
+pub struct ValidateBiggerThanMinimumCharLengthHandler {
+    next: Option<Box<dyn Handler>>,
 }
 
 impl ValidateBiggerThanMinimumCharLengthHandler {
-    pub fn new() {
+    pub fn new() -> Self {
         Self { next: None }
+    }
+
+    pub fn set_next(next: impl Handler + 'static) -> Self {
+        Self {
+            next: into_next(next),
+        }
     }
 }
 
-impl<'a> Handler<'a> for ValidateBiggerThanMinimumCharLengthHandler<'a> {
-    fn set_next(&mut self, next: Box<dyn Handler<'a>>, complexity: &'a Complexity) {
-        self.next = Some((next, complexity));
+impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
+    fn next(&mut self) -> &mut Option<Box<dyn Handler>> {
+        &mut self.next
     }
 
-    fn handle(&self, char_map: &HashMap<char, u16>) -> Result<bool, super::ErrorHandler> {
-        if let Some((ref handle, ref complexity)) = self.next {
-            if complexity.enabled
-                && let Some(length) = complexity.maximum_length
-            {
-                let sum = char_map.values().sum();
+    fn handle(
+        &self,
+        char_map: &HashMap<char, u16>,
+        complexity: &Complexity,
+    ) -> Result<bool, super::ValidationError> {
+        if complexity.enabled
+            && let Some(length) = complexity.maximum_length
+        {
+            let sum = char_map.values().sum();
 
-                if length < sum {
-                    return Err(super::ErrorHandler::MaximumCharLength(
-                        complexity.identifier.to_owned(),
-                        length,
-                    ));
-                }
-            } else {
-                warn!("Complexidade {} não ativada", complexity.identifier);
+            if length < sum {
+                return Err(super::ValidationError::MaximumCharLength(
+                    complexity.identifier.to_owned(),
+                    length,
+                ));
             }
-
-            return handle.handle(char_map);
+        } else {
+            warn!("Complexidade {} não ativada", complexity.identifier);
         }
+
         Ok(true)
     }
 }
