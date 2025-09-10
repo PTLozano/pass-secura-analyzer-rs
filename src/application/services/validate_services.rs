@@ -1,53 +1,44 @@
 use std::collections::HashMap;
 
-use crate::domain::models::complexity::Complexity;
+use crate::{application::chains::{validate_max_char_length_handler::ValidateBiggerThanMinimumCharLengthHandler, Handler}, domain::models::complexity::Complexity};
 
 pub async fn validate_password<S: Into<String>>(password: S) -> (bool, Option<String>) {
-    let complexity = Complexity {
-        enabled: true,
-        minimum_length: 8,
-        maximum_length: 16,
-        maximum_repeat_char_count: 2,
-        identifier: "números".to_string(),
-        // characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()"
-        characters: "0123456789".to_string(),
-    };
-
-    if !complexity.enabled {
-        return (
-            true,
-            Some(format!(
-                "Complexidade {} desabilitada",
-                complexity.identifier
-            )),
-        );
-    }
+    let complexity = vec![
+        Complexity {
+            enabled: true,
+            minimum_length: Some(8),
+            minimum_repeat_char_count: Some(1),
+            maximum_length: Some(16),
+            maximum_repeat_char_count: Some(2),
+            identifier: "números".to_string(),
+            // characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()"
+            characters: "0123456789".to_string(),
+        },
+        Complexity {
+            enabled: true,
+            minimum_length: Some(8),
+            minimum_repeat_char_count: Some(1),
+            maximum_length: Some(16),
+            maximum_repeat_char_count: Some(2),
+            identifier: "letras minúsculas".to_string(),
+            // characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()"
+            characters: "abcdefghijklmnopqrstuvwxyz".to_string(),
+        },
+    ];
 
     let password = &password.into();
 
-    if password.len() < complexity.minimum_length || password.len() > complexity.maximum_length {
-        return (
-            false,
-            Some(format!(
-                "O mínimo/máximo de caracteres da senha não atende ao esperado pelo sistema: mín {} e máx {} caracteres",
-                complexity.minimum_length, complexity.maximum_length,
-            )),
-        );
+    let tmp_char_map = complexity
+        .iter()
+        .map(|comp| process_chars(password, comp))
+        .collect::<Vec<HashMap<char, u16>>>();
+
+    let mut char_map: HashMap<char, u16> = HashMap::new();
+    for hashmap in tmp_char_map {
+        char_map.extend(hashmap);
     }
-
-    let char_map = process_chars(&password, &complexity);
-
-    let sum = char_map.values().sum();
-
-    if complexity.maximum_repeat_char_count > sum {
-        return (
-            false,
-            Some(format!(
-                "O máximo de caracteres é superior ao limite de {} caracteres",
-                complexity.maximum_repeat_char_count
-            )),
-        );
-    }
+    
+    let validate_max_char = ValidateBiggerThanMinimumCharLengthHandler::set_next(None, complexity[0]);
 
     (true, None)
 }
