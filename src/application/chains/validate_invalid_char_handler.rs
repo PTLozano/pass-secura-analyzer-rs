@@ -1,10 +1,7 @@
 use log::warn;
 use std::collections::HashMap;
 
-use crate::{
-    application::chains::{Handler, into_next},
-    domain::models::complexity::Complexity,
-};
+use crate::{application::chains::Handler, domain::models::complexity::Complexity};
 
 pub struct ValidateInvalidCharHandler {
     next: Option<Box<dyn Handler>>,
@@ -15,10 +12,8 @@ impl ValidateInvalidCharHandler {
         Self { next: None }
     }
 
-    pub fn set_next(next: impl Handler + 'static) -> Self {
-        Self {
-            next: into_next(next),
-        }
+    pub fn set_next(&self, handler: Option<Box<dyn Handler>>) -> Self {
+        Self { next: handler }
     }
 }
 

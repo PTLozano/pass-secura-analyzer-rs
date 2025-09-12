@@ -36,10 +36,6 @@ pub trait Handler {
     ) -> Result<bool, ValidationError>;
 }
 
-pub fn into_next(handler: impl Handler + Sized + 'static) -> Option<Box<dyn Handler>> {
-    Some(Box::new(handler))
-}
-
 pub enum ValidationError {
     InvalidChar(String),
     MaximumCharLength(String, u16),

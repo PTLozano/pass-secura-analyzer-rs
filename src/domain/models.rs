@@ -1,2 +1,2 @@
 pub mod complexity;
-pub mod settings;
+pub mod configs;

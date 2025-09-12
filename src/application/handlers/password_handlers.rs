@@ -1,6 +1,6 @@
 use crate::domain::dtos::response::PasswordValidationResponse;
 use crate::domain::models::complexity::Complexity;
-use crate::domain::models::settings::Settings;
+use crate::domain::models::configs::Configs;
 use axum::{extract::Json, http::StatusCode};
 use log::info;
 
@@ -10,7 +10,7 @@ use crate::domain::dtos::{request, response};
 pub async fn validate(
     Json(payload): Json<request::PasswordValidationRequest>,
 ) -> (StatusCode, Json<response::PasswordValidationResponse>) {
-    let settings: Settings = Settings {
+    let settings: Configs = Configs {
         invalid_char: Some("˜`".to_owned()),
         complexities: vec![
             Complexity {
@@ -36,7 +36,7 @@ pub async fn validate(
         ],
     };
 
-    let result = validate_service::validate_password(&payload.password.to_owned(), settings).await;
+    let result = validate_service::get_validators(&payload.password.to_owned(), settings).await;
 
     let (is_valid, status_code, message) = if result.is_ok() {
         info!("Workout create successfully");
