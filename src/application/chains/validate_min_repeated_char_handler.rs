@@ -8,12 +8,8 @@ pub struct ValidateMinimumRepeatedCharHandler {
 }
 
 impl ValidateMinimumRepeatedCharHandler {
-    pub fn new() -> Self {
-        Self { next: None }
-    }
-
-    pub fn set_next(&self, handler: Option<Box<dyn Handler>>) -> Self {
-        Self { next: handler }
+    pub fn new(next: Option<Box<dyn Handler + 'static>>) -> Self {
+        Self { next }
     }
 }
 

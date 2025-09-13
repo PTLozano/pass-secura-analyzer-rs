@@ -16,34 +16,23 @@ pub async fn get_validator_handlers(complexity: &Complexity) -> Option<Box<dyn H
     let mut chain: Option<Box<dyn Handler>> = None;
 
     if complexity.minimum_length.is_some() {
-        chain = Some(Box::new(ValidateLowerThanMinimumCharLengthHandler::new()));
+        chain = Some(Box::new(ValidateLowerThanMinimumCharLengthHandler::new(
+            None,
+        )));
     };
 
     if complexity.maximum_length.is_some() {
-        let handler = ValidateBiggerThanMinimumCharLengthHandler::new();
-
-        if chain.is_some() {
-            handler.set_next(chain);
-        }
-        chain = Some(Box::new(handler));
+        chain = Some(Box::new(ValidateBiggerThanMinimumCharLengthHandler::new(
+            chain,
+        )));
     };
 
     if complexity.minimum_repeat_char_count.is_some() {
-        let handler = ValidateMinimumRepeatedCharHandler::new();
-
-        if chain.is_some() {
-            handler.set_next(chain);
-        }
-        chain = Some(Box::new(handler));
+        chain = Some(Box::new(ValidateMinimumRepeatedCharHandler::new(chain)));
     };
 
     if complexity.minimum_repeat_char_count.is_some() {
-        let handler = ValidateMaximumRepeatedCharHandler::new();
-
-        if chain.is_some() {
-            handler.set_next(chain);
-        }
-        chain = Some(Box::new(handler));
+        chain = Some(Box::new(ValidateMaximumRepeatedCharHandler::new(chain)));
     };
 
     if chain.is_some() { chain } else { None }

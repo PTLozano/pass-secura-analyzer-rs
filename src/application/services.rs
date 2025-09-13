@@ -1,11 +1,9 @@
-use std::collections::HashMap;
-
 use crate::{
     application::{
         chains::{
             ValidationError, common::validate_invalid_char_handler::ValidateInvalidCharHandler,
         },
-        services::process_password::process_all_chars,
+        services::process_password::process_chars,
     },
     domain::models::{complexity::Complexity, configs::Configs},
 };
@@ -19,15 +17,13 @@ pub async fn validate_password<S: Into<String>>(
 ) -> Result<(), ValidationError> {
     let password = &password.into();
 
-    let password_hash = process_all_chars(&password);
-
     let validation_chars = has_invalid_char(&password, &settings.invalid_char);
 
     if validation_chars.is_err() {
         return validation_chars;
     }
 
-    check_validations(&settings.complexities, &password_hash).await
+    check_validations(&password, &settings.complexities).await
 }
 
 fn has_invalid_char(password: &str, invalid_char: &Option<String>) -> Result<(), ValidationError> {
@@ -41,8 +37,8 @@ fn has_invalid_char(password: &str, invalid_char: &Option<String>) -> Result<(),
 }
 
 async fn check_validations(
+    password: &str,
     complexities: &[Complexity],
-    password_hash: &HashMap<char, u16>,
 ) -> Result<(), ValidationError> {
     for complexity in complexities {
         let validators = validate_service::get_validator_handlers(&complexity).await;
@@ -50,6 +46,8 @@ async fn check_validations(
         if validators.is_none() {
             continue;
         }
+
+        let password_hash = process_chars(&password, &complexity);
 
         let mut validate = validators.unwrap();
 
