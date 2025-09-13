@@ -1,4 +1,4 @@
-pub mod validate_invalid_char_handler;
+pub mod common;
 pub mod validate_max_char_length_handler;
 pub mod validate_max_repeated_char_handler;
 pub mod validate_min_char_length_handler;
@@ -13,7 +13,7 @@ pub trait Handler {
         &mut self,
         char_map: &HashMap<char, u16>,
         complexity: &Complexity,
-    ) -> Result<bool, ValidationError> {
+    ) -> Result<(), ValidationError> {
         let result = self.handle(char_map, complexity);
 
         if result.is_err() {
@@ -24,7 +24,7 @@ pub trait Handler {
             return next.execute(char_map, complexity);
         }
 
-        Ok(true)
+        Ok(())
     }
 
     fn next(&mut self) -> &mut Option<Box<dyn Handler>>;
@@ -33,7 +33,7 @@ pub trait Handler {
         &self,
         char_map: &HashMap<char, u16>,
         complexity: &Complexity,
-    ) -> Result<bool, ValidationError>;
+    ) -> Result<(), ValidationError>;
 }
 
 pub enum ValidationError {

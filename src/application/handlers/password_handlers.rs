@@ -1,54 +1,34 @@
-use crate::domain::dtos::response::PasswordValidationResponse;
-use crate::domain::models::complexity::Complexity;
 use crate::domain::models::configs::Configs;
+use crate::{
+    application::services::validate_password, domain::dtos::response::PasswordValidationResponse,
+};
 use axum::{extract::Json, http::StatusCode};
 use log::info;
 
-use crate::application::services::validate_service;
 use crate::domain::dtos::{request, response};
 
 pub async fn validate(
     Json(payload): Json<request::PasswordValidationRequest>,
 ) -> (StatusCode, Json<response::PasswordValidationResponse>) {
-    let settings: Configs = Configs {
-        invalid_char: Some("˜`".to_owned()),
-        complexities: vec![
-            Complexity {
-                enabled: true,
-                minimum_length: Some(8),
-                minimum_repeat_char_count: Some(1),
-                maximum_length: Some(16),
-                maximum_repeat_char_count: Some(2),
-                identifier: "números".to_string(),
-                // characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()"
-                characters: "0123456789".to_string(),
-            },
-            Complexity {
-                enabled: true,
-                minimum_length: Some(8),
-                minimum_repeat_char_count: Some(1),
-                maximum_length: Some(16),
-                maximum_repeat_char_count: Some(2),
-                identifier: "letras minúsculas".to_string(),
-                // characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()"
-                characters: "abcdefghijklmnopqrstuvwxyz".to_string(),
-            },
-        ],
-    };
+    let settings: Configs = Configs::default();
 
-    let result = validate_service::get_validators(&payload.password.to_owned(), settings).await;
+    let password = payload.password.to_owned();
 
-    let (is_valid, status_code, message) = if result.is_ok() {
-        info!("Workout create successfully");
-        (true, StatusCode::OK, None)
+    let result = validate_password(password, settings).await;
+
+    let mut is_valid = true;
+    let mut status_code = StatusCode::OK;
+    let mut message = None;
+    if result.is_ok() {
+        info!("Password is valid");
     } else {
-        let message = result.unwrap_err();
-        info!("Workout wasn't created: {}", &message);
-        (
-            false,
-            StatusCode::BAD_REQUEST,
-            Some(vec![message.to_string()]),
-        )
+        is_valid = false;
+        status_code = StatusCode::BAD_REQUEST;
+        message = Some(result.unwrap_err().to_string());
+        info!(
+            "Password isn't valid: {}",
+            &message.clone().unwrap_or("error unknown".to_owned())
+        );
     };
 
     (

@@ -26,7 +26,7 @@ impl Handler for ValidateMinimumRepeatedCharHandler {
         &self,
         char_map: &HashMap<char, u16>,
         complexity: &Complexity,
-    ) -> Result<bool, super::ValidationError> {
+    ) -> Result<(), super::ValidationError> {
         if complexity.enabled
             && let Some(length) = complexity.minimum_repeat_char_count
         {
@@ -42,6 +42,6 @@ impl Handler for ValidateMinimumRepeatedCharHandler {
             warn!("Complexidade {} não ativada", complexity.identifier);
         }
 
-        Ok(true)
+        Ok(())
     }
 }

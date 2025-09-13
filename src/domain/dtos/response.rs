@@ -9,11 +9,11 @@ pub struct PasswordValidationResponse {
 }
 
 impl PasswordValidationResponse {
-    pub fn new(is_valid: bool, messages: Option<Vec<String>>) -> Self {
+    pub fn new(is_valid: bool, messages: Option<String>) -> Self {
         if is_valid {
             Self::new_with_success(is_valid)
         } else {
-            Self::new_with_errors(messages.unwrap_or(vec!["error".to_owned()]))
+            Self::new_with_errors(messages.unwrap_or("error".to_owned()))
         }
     }
 
@@ -24,10 +24,10 @@ impl PasswordValidationResponse {
         }
     }
 
-    fn new_with_errors(errors: Vec<String>) -> Self {
+    fn new_with_errors(errors: String) -> Self {
         Self {
             is_valid: false,
-            message: Some(errors.join(", ")),
+            message: Some(errors),
         }
     }
 }

@@ -4,6 +4,46 @@ use crate::domain::models::complexity::Complexity;
 
 #[derive(Deserialize, Clone)]
 pub struct Configs {
+    pub minimum_length: u16,
+    pub maximum_length: Option<u16>,
     pub invalid_char: Option<String>,
+    pub max_sequence_chars: Option<u8>,
+    pub block_common_passwords: Option<Vec<String>>,
     pub complexities: Vec<Complexity>,
+}
+
+impl Default for Configs {
+    fn default() -> Self {
+        Self {
+            minimum_length: 8,
+            maximum_length: Some(64),
+            invalid_char: Some("`|=<>".to_string()),
+            max_sequence_chars: Some(3),
+            block_common_passwords: Some(vec![
+                "password".to_string(),
+                "123456".to_string(),
+                "qwerty".to_string(),
+            ]),
+            complexities: vec![
+                Complexity {
+                    enabled: true,
+                    minimum_length: Some(1),
+                    minimum_repeat_char_count: Some(1),
+                    maximum_length: Some(8),
+                    maximum_repeat_char_count: Some(2),
+                    identifier: "números".to_string(),
+                    characters: "0123456789".to_string(),
+                },
+                Complexity {
+                    enabled: true,
+                    minimum_length: Some(1),
+                    minimum_repeat_char_count: Some(1),
+                    maximum_length: Some(8),
+                    maximum_repeat_char_count: Some(2),
+                    identifier: "letras minúsculas".to_string(),
+                    characters: "abcdefghijklmnopqrstuvwxyz".to_string(),
+                },
+            ],
+        }
+    }
 }
