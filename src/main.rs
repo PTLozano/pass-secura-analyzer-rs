@@ -1,10 +1,10 @@
 use axum::{Router, routing::post};
 use log::info;
 
+use crate::application::handlers::routes::password_handlers;
+
 pub mod application;
 pub mod domain;
-
-use application::handlers::password_handlers;
 
 const APP_BIND: &str = "0.0.0.0:5002";
 

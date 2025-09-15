@@ -1,17 +1,11 @@
-pub mod common;
-pub mod validate_max_char_length_handler;
-pub mod validate_max_repeated_char_handler;
-pub mod validate_min_char_length_handler;
-pub mod validate_min_repeated_char_handler;
+use std::collections::HashMap;
 
-use std::{collections::HashMap, fmt::Display};
-
-use crate::domain::models::complexity::Complexity;
+use crate::domain::{enums::ValidationError, models::complexity::Complexity};
 
 pub trait Handler {
     fn execute(
         &mut self,
-        char_map: &HashMap<char, u16>,
+        char_map: &HashMap<char, usize>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError> {
         let result = self.handle(char_map, complexity);
@@ -31,49 +25,7 @@ pub trait Handler {
 
     fn handle(
         &self,
-        char_map: &HashMap<char, u16>,
+        char_map: &HashMap<char, usize>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError>;
-}
-
-pub enum ValidationError {
-    InvalidChar(String),
-    MaximumCharLength(String, u16),
-    MaximumRepeatedCharLength(String, u16),
-    MinimumCharLength(String, u16),
-    MinimumRepeatedCharLength(String, u16),
-}
-
-impl Display for ValidationError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            ValidationError::InvalidChar(value) => {
-                write!(
-                    f,
-                    "A senha não pode conter um dos seguintes caracteres \"{}\"",
-                    value
-                )
-            }
-            ValidationError::MaximumCharLength(identifier, value) => write!(
-                f,
-                "A senha deve conter no máximo {} caracter(es) válido(s) para {}",
-                value, identifier
-            ),
-            ValidationError::MaximumRepeatedCharLength(identifier, value) => write!(
-                f,
-                "Quantidade máxima de caracteres iguais é de {} para {}",
-                value, identifier
-            ),
-            ValidationError::MinimumCharLength(identifier, value) => write!(
-                f,
-                "A senha deve conter no mínimo {} caracter(es) válido(s) para {}",
-                value, identifier
-            ),
-            ValidationError::MinimumRepeatedCharLength(identifier, value) => write!(
-                f,
-                "Quantidade mínima de caracteres iguais é de {} para {}",
-                value, identifier
-            ),
-        }
-    }
 }

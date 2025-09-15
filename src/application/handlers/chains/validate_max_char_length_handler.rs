@@ -1,35 +1,38 @@
 use log::warn;
 use std::collections::HashMap;
 
-use crate::{application::chains::Handler, domain::models::complexity::Complexity};
+use crate::{
+    application::chains::Handler,
+    domain::{enums::ValidationError, models::complexity::Complexity},
+};
 
-pub struct ValidateLowerThanMinimumCharLengthHandler {
+pub struct ValidateBiggerThanMinimumCharLengthHandler {
     next: Option<Box<dyn Handler>>,
 }
 
-impl ValidateLowerThanMinimumCharLengthHandler {
+impl ValidateBiggerThanMinimumCharLengthHandler {
     pub fn new(next: Option<Box<dyn Handler + 'static>>) -> Self {
         Self { next }
     }
 }
 
-impl Handler for ValidateLowerThanMinimumCharLengthHandler {
+impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
     fn next(&mut self) -> &mut Option<Box<dyn Handler>> {
         &mut self.next
     }
 
     fn handle(
         &self,
-        char_map: &HashMap<char, u16>,
+        char_map: &HashMap<char, usize>,
         complexity: &Complexity,
-    ) -> Result<(), super::ValidationError> {
+    ) -> Result<(), ValidationError> {
         if complexity.enabled
-            && let Some(length) = complexity.minimum_length
+            && let Some(length) = complexity.maximum_length
         {
             let sum = char_map.values().sum();
 
-            if length > sum {
-                return Err(super::ValidationError::MinimumCharLength(
+            if length < sum {
+                return Err(ValidationError::MaximumCharLength(
                     complexity.identifier.to_owned(),
                     length,
                 ));

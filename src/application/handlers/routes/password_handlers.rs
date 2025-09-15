@@ -1,4 +1,4 @@
-use crate::domain::models::configs::Configs;
+use crate::domain::models::config::Config;
 use crate::{
     application::services::validate_password, domain::dtos::response::PasswordValidationResponse,
 };
@@ -10,11 +10,11 @@ use crate::domain::dtos::{request, response};
 pub async fn validate(
     Json(payload): Json<request::PasswordValidationRequest>,
 ) -> (StatusCode, Json<response::PasswordValidationResponse>) {
-    let settings: Configs = Configs::default();
+    let config: Config = Config::default();
 
     let password = payload.password.to_owned();
 
-    let result = validate_password(password, settings).await;
+    let result = validate_password(config, password).await;
 
     let mut is_valid = true;
     let mut status_code = StatusCode::OK;

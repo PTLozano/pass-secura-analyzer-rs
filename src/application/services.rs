@@ -1,62 +1,27 @@
 use crate::{
-    application::{
-        chains::{
-            ValidationError, common::validate_invalid_char_handler::ValidateInvalidCharHandler,
-        },
-        services::process_password::process_chars,
-    },
-    domain::models::{complexity::Complexity, configs::Configs},
+    application::services::validate_basic_service::basic_validations,
+    domain::{enums::ValidationError, models::config::Config},
 };
 
 mod process_password;
-mod validate_service;
+mod validate_basic_service;
+mod validate_handler_service;
 
 pub async fn validate_password<S: Into<String>>(
+    config: Config,
     password: S,
-    settings: Configs,
 ) -> Result<(), ValidationError> {
     let password = &password.into();
 
-    let validation_chars = has_invalid_char(&password, &settings.invalid_char);
+    let validation_chars = basic_validations(&config, &password);
 
     if validation_chars.is_err() {
         return validation_chars;
     }
 
-    check_validations(&password, &settings.complexities).await
-}
-
-fn has_invalid_char(password: &str, invalid_char: &Option<String>) -> Result<(), ValidationError> {
-    if let Some(invalid_char) = invalid_char {
-        let result = ValidateInvalidCharHandler::validate(&password, &invalid_char);
-        if result.is_err() {
-            return result;
-        }
-    }
-    Ok(())
-}
-
-async fn check_validations(
-    password: &str,
-    complexities: &[Complexity],
-) -> Result<(), ValidationError> {
-    for complexity in complexities {
-        let validators = validate_service::get_validator_handlers(&complexity).await;
-
-        if validators.is_none() {
-            continue;
-        }
-
-        let password_hash = process_chars(&password, &complexity);
-
-        let mut validate = validators.unwrap();
-
-        let result = validate.execute(&password_hash, &complexity);
-
-        if result.is_err() {
-            return result;
-        };
+    if config.complexities.is_empty() {
+        return Ok(());
     }
 
-    Ok(())
+    validate_handler_service::custom_validations(&password, &config.complexities).await
 }
