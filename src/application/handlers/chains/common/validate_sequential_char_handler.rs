@@ -13,8 +13,6 @@ impl ValidateSequentialCharHandler {
                     return true;
                 }
 
-                let max_sequential = max_sequential - 1;
-
                 let mut count = 1;
                 let password_chars = password.chars().collect::<Vec<char>>();
                 let mut previous = &password_chars[0];
@@ -26,7 +24,7 @@ impl ValidateSequentialCharHandler {
                         count = 1;
                     }
 
-                    if count == max_sequential - 1 {
+                    if count == max_sequential {
                         return false;
                     }
 
