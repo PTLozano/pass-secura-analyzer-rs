@@ -9,7 +9,7 @@ pub struct Config {
     pub invalid_char: Option<String>,
     pub max_sequence_chars: Option<u8>,
     pub black_list_passwords: Option<Vec<String>>,
-    pub complexities: Vec<Complexity>,
+    pub complexities: Option<Vec<Complexity>>,
 }
 
 impl Default for Config {
@@ -24,7 +24,7 @@ impl Default for Config {
                 "123456".to_string(),
                 "qwerty".to_string(),
             ]),
-            complexities: vec![
+            complexities: Some(vec![
                 Complexity {
                     enabled: true,
                     minimum_length: Some(1),
@@ -43,7 +43,7 @@ impl Default for Config {
                     identifier: "letras minúsculas".to_string(),
                     characters: "abcdefghijklmnopqrstuvwxyz".to_string(),
                 },
-            ],
+            ]),
         }
     }
 }

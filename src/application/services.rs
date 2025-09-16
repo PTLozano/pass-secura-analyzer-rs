@@ -19,9 +19,9 @@ pub async fn validate_password<S: Into<String>>(
         return validation_chars;
     }
 
-    if config.complexities.is_empty() {
+    if config.complexities.is_none() {
         return Ok(());
     }
 
-    validate_handler_service::custom_validations(&password, &config.complexities).await
+    validate_handler_service::custom_validations(&password, &config.complexities.unwrap()).await
 }
