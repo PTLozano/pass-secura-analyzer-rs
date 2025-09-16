@@ -5,7 +5,7 @@ use crate::domain::{enums::ValidationError, models::complexity::Complexity};
 pub trait Handler {
     fn execute(
         &mut self,
-        char_map: &HashMap<char, usize>,
+        char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError> {
         let result = self.handle(char_map, complexity);
@@ -25,7 +25,7 @@ pub trait Handler {
 
     fn handle(
         &self,
-        char_map: &HashMap<char, usize>,
+        char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError>;
 }

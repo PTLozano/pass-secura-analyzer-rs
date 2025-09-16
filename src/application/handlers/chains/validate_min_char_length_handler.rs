@@ -23,7 +23,7 @@ impl Handler for ValidateLowerThanMinimumCharLengthHandler {
 
     fn handle(
         &self,
-        char_map: &HashMap<char, usize>,
+        char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError> {
         if complexity.enabled
@@ -32,7 +32,7 @@ impl Handler for ValidateLowerThanMinimumCharLengthHandler {
             let sum = char_map.values().sum();
 
             if length > sum {
-                return Err(ValidationError::MinimumCharLength(
+                return Err(ValidationError::ComplexityMinimumCharLength(
                     complexity.identifier.to_owned(),
                     length,
                 ));

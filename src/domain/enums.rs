@@ -4,10 +4,12 @@ pub enum ValidationError {
     BlackList,
     SequentialChar,
     InvalidChar(String),
-    MaximumCharLength(String, usize),
-    MaximumRepeatedCharLength(String, usize),
-    MinimumCharLength(String, usize),
-    MinimumRepeatedCharLength(String, usize),
+    MaximumCharLength(u16),
+    MinimumCharLength(u16),
+    ComplexityMaximumCharLength(String, u16),
+    ComplexityMaximumRepeatedCharLength(String, u16),
+    ComplexityMinimumCharLength(String, u16),
+    ComplexityMinimumRepeatedCharLength(String, u16),
 }
 
 impl Display for ValidationError {
@@ -28,26 +30,32 @@ impl Display for ValidationError {
             ValidationError::InvalidChar(value) => {
                 write!(
                     f,
-                    "A senha não pode conter um dos seguintes caracteres \"{}\"",
+                    "A senha não pode conter um ou mais dos seguintes caracteres \"{}\"",
                     value
                 )
             }
-            ValidationError::MaximumCharLength(identifier, value) => write!(
+            ValidationError::MaximumCharLength(value) => {
+                write!(f, "A senha deve conter no máximo {} caracter(es)", value)
+            }
+            ValidationError::MinimumCharLength(value) => {
+                write!(f, "A senha deve conter no mínimo {} caracter(es)", value)
+            }
+            ValidationError::ComplexityMaximumCharLength(identifier, value) => write!(
                 f,
-                "A senha deve conter no máximo {} caracter(es) válido(s) para {}",
+                "A senha deve conter no máximo {} caracter(es) para {}",
                 value, identifier
             ),
-            ValidationError::MaximumRepeatedCharLength(identifier, value) => write!(
+            ValidationError::ComplexityMaximumRepeatedCharLength(identifier, value) => write!(
                 f,
                 "Quantidade máxima de caracteres iguais é de {} para {}",
                 value, identifier
             ),
-            ValidationError::MinimumCharLength(identifier, value) => write!(
+            ValidationError::ComplexityMinimumCharLength(identifier, value) => write!(
                 f,
-                "A senha deve conter no mínimo {} caracter(es) válido(s) para {}",
+                "A senha deve conter no mínimo {} caracter(es) para {}",
                 value, identifier
             ),
-            ValidationError::MinimumRepeatedCharLength(identifier, value) => write!(
+            ValidationError::ComplexityMinimumRepeatedCharLength(identifier, value) => write!(
                 f,
                 "Quantidade mínima de caracteres iguais é de {} para {}",
                 value, identifier

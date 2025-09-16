@@ -9,7 +9,7 @@ impl ValidateBlackListPasswordHandler {
     pub fn validate(password: &str, invalid_password: &[String]) -> Result<(), ValidationError> {
         Self.execute(
             || {
-                invalid_password
+                !invalid_password
                     .iter()
                     .any(|e| e.to_ascii_lowercase() == password.to_ascii_lowercase())
             },

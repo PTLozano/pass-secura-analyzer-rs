@@ -10,12 +10,12 @@ use crate::{
 };
 
 pub fn basic_validations(config: &Config, password: &str) -> Result<(), ValidationError> {
-    let result = is_lower_than_minimum(password, &config.max_sequence_chars);
+    let result = is_lower_than_minimum(password, config.minimum_length);
     if result.is_err() {
         return result;
     }
 
-    let result = is_bigger_than_maximum(password, &config.max_sequence_chars);
+    let result = is_bigger_than_maximum(password, &config.maximum_length);
     if result.is_err() {
         return result;
     }

@@ -23,7 +23,7 @@ impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
 
     fn handle(
         &self,
-        char_map: &HashMap<char, usize>,
+        char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError> {
         if complexity.enabled
@@ -32,7 +32,7 @@ impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
             let sum = char_map.values().sum();
 
             if length < sum {
-                return Err(ValidationError::MaximumCharLength(
+                return Err(ValidationError::ComplexityMaximumCharLength(
                     complexity.identifier.to_owned(),
                     length,
                 ));

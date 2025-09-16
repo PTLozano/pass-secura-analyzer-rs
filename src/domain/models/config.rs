@@ -4,10 +4,10 @@ use crate::domain::models::complexity::Complexity;
 
 #[derive(Deserialize, Clone)]
 pub struct Config {
-    pub minimum_length: usize,
-    pub maximum_length: Option<usize>,
+    pub minimum_length: u16,
+    pub maximum_length: Option<u16>,
     pub invalid_char: Option<String>,
-    pub max_sequence_chars: Option<usize>,
+    pub max_sequence_chars: Option<u8>,
     pub black_list_passwords: Option<Vec<String>>,
     pub complexities: Vec<Complexity>,
 }
