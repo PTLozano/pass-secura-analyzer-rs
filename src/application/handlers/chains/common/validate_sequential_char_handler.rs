@@ -1,3 +1,5 @@
+use secure_string::SecureString;
+
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
     domain::enums::ValidationError,
@@ -6,15 +8,15 @@ use crate::{
 pub struct ValidateSequentialCharHandler;
 
 impl ValidateSequentialCharHandler {
-    fn validate(password: &str, max_sequential: u8) -> Result<(), ValidationError> {
+    fn validate(password: &SecureString, max_sequential: u8) -> Result<(), ValidationError> {
         Self.execute(
             || {
-                if password.len() < 2 {
+                if password.unsecure().len() < 2 {
                     return true;
                 }
 
                 let mut count = 1;
-                let password_chars = password.chars().collect::<Vec<char>>();
+                let password_chars = password.unsecure().chars().collect::<Vec<char>>();
                 let mut previous = &password_chars[0];
 
                 for current in password_chars[1..].iter() {
@@ -41,7 +43,7 @@ impl ValidateSequentialCharHandler {
 impl BasicHandler for ValidateSequentialCharHandler {}
 
 pub fn has_sequential_char(
-    password: &str,
+    password: &SecureString,
     max_sequential: &Option<u8>,
 ) -> Result<(), ValidationError> {
     if let Some(max_sequential) = max_sequential {

@@ -1,3 +1,5 @@
+use secure_string::SecureString;
+
 use crate::{
     application::handlers::chains::common::{
         validate_black_list_password_handler::is_forbidden_password,
@@ -9,7 +11,7 @@ use crate::{
     domain::{enums::ValidationError, models::config::Config},
 };
 
-pub fn basic_validations(config: &Config, password: &str) -> Result<(), ValidationError> {
+pub fn basic_validations(password: &SecureString, config: &Config) -> Result<(), ValidationError> {
     let result = is_lower_than_minimum(password, config.minimum_length);
     if result.is_err() {
         return result;

@@ -1,3 +1,5 @@
+use secure_string::SecureString;
+
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
     domain::enums::ValidationError,
@@ -6,9 +8,9 @@ use crate::{
 pub struct ValidateMinCharLengthHandler;
 
 impl ValidateMinCharLengthHandler {
-    fn validate(password: &str, min_length: u16) -> Result<(), ValidationError> {
+    fn validate(password: &SecureString, min_length: u16) -> Result<(), ValidationError> {
         Self.execute(
-            || return password.len() as u16 >= min_length,
+            || return password.unsecure().len() >= min_length as usize,
             ValidationError::MinimumCharLength(min_length),
         )
     }
@@ -16,6 +18,9 @@ impl ValidateMinCharLengthHandler {
 
 impl BasicHandler for ValidateMinCharLengthHandler {}
 
-pub fn is_lower_than_minimum(password: &str, min_length: u16) -> Result<(), ValidationError> {
+pub fn is_lower_than_minimum(
+    password: &SecureString,
+    min_length: u16,
+) -> Result<(), ValidationError> {
     return ValidateMinCharLengthHandler::validate(&password, min_length);
 }

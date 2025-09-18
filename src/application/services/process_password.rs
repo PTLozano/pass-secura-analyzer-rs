@@ -1,11 +1,13 @@
 use std::collections::HashMap;
 
+use secure_string::SecureString;
+
 use crate::domain::models::complexity::Complexity;
 
-pub fn process_chars(password: &str, complexity: &Complexity) -> HashMap<char, u16> {
+pub fn process_chars(password: SecureString, complexity: &Complexity) -> HashMap<char, u16> {
     let mut map = HashMap::new();
 
-    password.chars().for_each(|c| {
+    password.unsecure().chars().for_each(|c| {
         if !complexity.characters.contains(c) {
             return;
         }

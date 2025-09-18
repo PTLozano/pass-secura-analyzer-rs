@@ -1,6 +1,7 @@
-use serde::Deserialize;
+use secure_string::SecureString;
+use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize, Debug)]
+#[derive(Deserialize, Serialize, Debug)]
 pub struct PasswordValidationRequest {
-    pub password: String,
+    pub password: SecureString,
 }

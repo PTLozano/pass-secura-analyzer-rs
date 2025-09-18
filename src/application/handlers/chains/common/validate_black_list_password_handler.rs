@@ -1,3 +1,5 @@
+use secure_string::SecureString;
+
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
     domain::enums::ValidationError,
@@ -6,12 +8,15 @@ use crate::{
 pub struct ValidateBlackListPasswordHandler;
 
 impl ValidateBlackListPasswordHandler {
-    pub fn validate(password: &str, invalid_password: &[String]) -> Result<(), ValidationError> {
+    pub fn validate(
+        password: &SecureString,
+        invalid_password: &[String],
+    ) -> Result<(), ValidationError> {
         Self.execute(
             || {
                 !invalid_password
                     .iter()
-                    .any(|e| e.to_ascii_lowercase() == password.to_ascii_lowercase())
+                    .any(|e| e.to_ascii_lowercase() == password.unsecure().to_ascii_lowercase())
             },
             ValidationError::BlackList,
         )
@@ -21,7 +26,7 @@ impl ValidateBlackListPasswordHandler {
 impl BasicHandler for ValidateBlackListPasswordHandler {}
 
 pub fn is_forbidden_password(
-    password: &str,
+    password: &SecureString,
     password_list: &Option<Vec<String>>,
 ) -> Result<(), ValidationError> {
     if let Some(password_list) = password_list {

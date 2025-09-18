@@ -1,3 +1,5 @@
+use secure_string::SecureString;
+
 use crate::{
     application::{
         chains::Handler,
@@ -13,7 +15,7 @@ use crate::{
 };
 
 pub async fn custom_validations(
-    password: &str,
+    password: SecureString,
     complexities: &[Complexity],
 ) -> Result<(), ValidationError> {
     for complexity in complexities {
@@ -23,7 +25,7 @@ pub async fn custom_validations(
             continue;
         }
 
-        let password_hash = process_chars(&password, &complexity);
+        let password_hash = process_chars(password.clone(), &complexity);
 
         let mut validate = validators.unwrap();
 

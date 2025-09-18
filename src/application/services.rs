@@ -1,3 +1,5 @@
+use secure_string::SecureString;
+
 use crate::{
     application::services::validate_basic_service::basic_validations,
     domain::{enums::ValidationError, models::config::Config},
@@ -7,13 +9,11 @@ mod process_password;
 mod validate_basic_service;
 mod validate_handler_service;
 
-pub async fn validate_password<S: Into<String>>(
+pub async fn validate_password(
     config: Config,
-    password: S,
+    password: SecureString,
 ) -> Result<(), ValidationError> {
-    let password = &password.into();
-
-    let validation_chars = basic_validations(&config, &password);
+    let validation_chars = basic_validations(&password, &config);
 
     if validation_chars.is_err() {
         return validation_chars;
@@ -23,5 +23,5 @@ pub async fn validate_password<S: Into<String>>(
         return Ok(());
     }
 
-    validate_handler_service::custom_validations(&password, &config.complexities.unwrap()).await
+    validate_handler_service::custom_validations(password, &config.complexities.unwrap()).await
 }

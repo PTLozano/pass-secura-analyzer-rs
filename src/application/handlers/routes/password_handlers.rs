@@ -12,9 +12,7 @@ pub async fn validate(
 ) -> (StatusCode, Json<response::PasswordValidationResponse>) {
     let config: Config = Config::default();
 
-    let password = payload.password.to_owned();
-
-    let result = validate_password(config, password).await;
+    let result = validate_password(config, payload.password).await;
 
     let mut is_valid = true;
     let mut status_code = StatusCode::OK;
