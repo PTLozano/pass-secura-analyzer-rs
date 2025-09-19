@@ -2,13 +2,19 @@ use std::collections::HashMap;
 
 use secure_string::SecureString;
 
-use crate::domain::models::complexity::Complexity;
+use crate::domain::models::complexity::{Complexity, ComplexityType};
 
 pub fn process_chars(password: SecureString, complexity: &Complexity) -> HashMap<char, u16> {
+    let chars = match &complexity.identifier {
+        ComplexityType::Lowercase(char_to_verify) => char_to_verify,
+        ComplexityType::Uppercase(char_to_verify) => char_to_verify,
+        ComplexityType::Number(char_to_verify) => char_to_verify,
+        ComplexityType::Special(char_to_verify) => char_to_verify,
+    };
     let mut map = HashMap::new();
 
     password.unsecure().chars().for_each(|c| {
-        if !complexity.characters.contains(c) {
+        if !chars.contains(c) {
             return;
         }
 

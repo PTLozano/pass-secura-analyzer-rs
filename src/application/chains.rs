@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use crate::domain::{enums::ValidationError, models::complexity::Complexity};
+use crate::domain::{
+    enums::ValidationError,
+    models::complexity::{Complexity, ComplexityType},
+};
 
 pub trait Handler {
     fn execute(
@@ -28,4 +31,25 @@ pub trait Handler {
         char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError>;
+
+    fn count_chars_by_key_type(
+        &self,
+        char_map: &HashMap<char, u16>,
+        complexity: &Complexity,
+    ) -> usize {
+        match complexity.identifier {
+            ComplexityType::Lowercase(_) => {
+                char_map.keys().filter(|f| f.is_ascii_lowercase()).count()
+            }
+            ComplexityType::Uppercase(_) => {
+                char_map.keys().filter(|f| f.is_ascii_uppercase()).count()
+            }
+            ComplexityType::Number(_) => char_map.keys().filter(|f| f.is_ascii_digit()).count(),
+            ComplexityType::Special(_) => {
+                char_map.keys().filter(|f| f.is_ascii_punctuation()).count()
+            }
+        }
+
+        // Retornar a quantidade de caracteres do tipo especificado (VALUE)
+    }
 }

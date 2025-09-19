@@ -29,9 +29,9 @@ impl Handler for ValidateLowerThanMinimumCharLengthHandler {
         if complexity.enabled
             && let Some(length) = complexity.minimum_length
         {
-            let sum = char_map.values().sum();
+            let count = char_map.keys().filter(|f| f.is_ascii_lowercase()).count();
 
-            if length > sum {
+            if count < length as usize {
                 return Err(ValidationError::ComplexityMinimumCharLength(
                     complexity.identifier.to_owned(),
                     length,

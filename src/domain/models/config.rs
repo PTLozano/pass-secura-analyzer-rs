@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::domain::models::complexity::Complexity;
+use crate::domain::models::complexity::{Complexity, ComplexityType};
 
 #[derive(Deserialize, Clone)]
 pub struct Config {
@@ -31,8 +31,7 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: "letras minúsculas".to_string(),
-                    characters: "abcdefghijklmnopqrstuvwxyz".to_string(),
+                    identifier: ComplexityType::Lowercase("abcdefghijklmnopqrstuvwxyz".to_string()),
                 },
                 Complexity {
                     enabled: true,
@@ -40,8 +39,7 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: "letras maiúsculas".to_string(),
-                    characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".to_string(),
+                    identifier: ComplexityType::Uppercase("ABCDEFGHIJKLMNOPQRSTUVWXYZ".to_string()),
                 },
                 Complexity {
                     enabled: true,
@@ -49,8 +47,7 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: "números".to_string(),
-                    characters: "0123456789".to_string(),
+                    identifier: ComplexityType::Number("0123456789".to_string()),
                 },
                 Complexity {
                     enabled: true,
@@ -58,8 +55,7 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: "caracteres especiais".to_string(),
-                    characters: "!@#$%^&*()-_+[{]}\\;:,<.>/?~".to_string(),
+                    identifier: ComplexityType::Number("!@#$%^&*()-_+[{]}\\;:,<.>/?~".to_string()),
                 },
             ]),
         }
