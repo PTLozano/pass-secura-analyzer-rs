@@ -7,7 +7,8 @@ pub struct Complexity {
     pub maximum_length: Option<u16>,
     pub minimum_repeat_char_count: Option<u16>,
     pub maximum_repeat_char_count: Option<u16>,
-    pub identifier: ComplexityType,
+    pub complexity_type: ComplexityType,
+    pub identifier: String,
 }
 
 #[derive(Deserialize, Clone)]
@@ -15,5 +16,5 @@ pub enum ComplexityType {
     Lowercase(String),
     Uppercase(String),
     Number(String),
-    Special(String),
+    SpecialChar(String),
 }

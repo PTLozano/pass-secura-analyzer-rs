@@ -29,7 +29,7 @@ impl Handler for ValidateLowerThanMinimumCharLengthHandler {
         if complexity.enabled
             && let Some(length) = complexity.minimum_length
         {
-            let count = char_map.keys().filter(|f| f.is_ascii_lowercase()).count();
+            let count = self.count_chars_by_key_type(char_map, complexity);
 
             if count < length as usize {
                 return Err(ValidationError::ComplexityMinimumCharLength(
@@ -38,7 +38,10 @@ impl Handler for ValidateLowerThanMinimumCharLengthHandler {
                 ));
             }
         } else {
-            warn!("Complexidade {} não ativada", complexity.identifier);
+            warn!(
+                "Complexidade {} não ativada",
+                complexity.identifier.to_owned()
+            );
         }
 
         Ok(())

@@ -29,16 +29,19 @@ impl Handler for ValidateMaximumRepeatedCharHandler {
         if complexity.enabled
             && let Some(length) = complexity.maximum_repeat_char_count
         {
-            let sum = char_map.values().sum();
+            let sum = char_map.values().max().unwrap_or(&0);
 
-            if length > sum {
+            if length < *sum {
                 return Err(ValidationError::ComplexityMaximumRepeatedCharLength(
                     complexity.identifier.to_owned(),
                     length,
                 ));
             }
         } else {
-            warn!("Complexidade {} não ativada", complexity.identifier);
+            warn!(
+                "Complexidade {} não ativada",
+                complexity.identifier.to_owned()
+            );
         }
 
         Ok(())

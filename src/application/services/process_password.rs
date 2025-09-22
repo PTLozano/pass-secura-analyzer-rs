@@ -5,11 +5,11 @@ use secure_string::SecureString;
 use crate::domain::models::complexity::{Complexity, ComplexityType};
 
 pub fn process_chars(password: SecureString, complexity: &Complexity) -> HashMap<char, u16> {
-    let chars = match &complexity.identifier {
+    let chars = match &complexity.complexity_type {
         ComplexityType::Lowercase(char_to_verify) => char_to_verify,
         ComplexityType::Uppercase(char_to_verify) => char_to_verify,
         ComplexityType::Number(char_to_verify) => char_to_verify,
-        ComplexityType::Special(char_to_verify) => char_to_verify,
+        ComplexityType::SpecialChar(char_to_verify) => char_to_verify,
     };
     let mut map = HashMap::new();
 

@@ -31,7 +31,10 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: ComplexityType::Lowercase("abcdefghijklmnopqrstuvwxyz".to_string()),
+                    complexity_type: ComplexityType::Lowercase(
+                        "abcdefghijklmnopqrstuvwxyz".to_string(),
+                    ),
+                    identifier: "letras minúsculas".to_string(),
                 },
                 Complexity {
                     enabled: true,
@@ -39,7 +42,10 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: ComplexityType::Uppercase("ABCDEFGHIJKLMNOPQRSTUVWXYZ".to_string()),
+                    complexity_type: ComplexityType::Uppercase(
+                        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".to_string(),
+                    ),
+                    identifier: "letras maiúsculas".to_string(),
                 },
                 Complexity {
                     enabled: true,
@@ -47,7 +53,8 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: ComplexityType::Number("0123456789".to_string()),
+                    complexity_type: ComplexityType::Number("0123456789".to_string()),
+                    identifier: "números".to_string(),
                 },
                 Complexity {
                     enabled: true,
@@ -55,7 +62,10 @@ impl Default for Config {
                     minimum_repeat_char_count: None,
                     maximum_length: None,
                     maximum_repeat_char_count: None,
-                    identifier: ComplexityType::Number("!@#$%^&*()-_+[{]}\\;:,<.>/?~".to_string()),
+                    complexity_type: ComplexityType::SpecialChar(
+                        "!@#$%^&*()-_+[{]}\\;:,<.>/?~".to_string(),
+                    ),
+                    identifier: "caracteres especiais".to_string(),
                 },
             ]),
         }

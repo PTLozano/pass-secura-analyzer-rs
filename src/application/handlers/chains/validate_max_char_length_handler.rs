@@ -3,10 +3,7 @@ use std::collections::HashMap;
 
 use crate::{
     application::chains::Handler,
-    domain::{
-        enums::ValidationError,
-        models::complexity::{Complexity, ComplexityType},
-    },
+    domain::{enums::ValidationError, models::complexity::Complexity},
 };
 
 pub struct ValidateBiggerThanMinimumCharLengthHandler {
@@ -29,8 +26,6 @@ impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
         char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError> {
-        const IDENTIFIER: &str = "letras maiúsculas";
-
         if complexity.enabled
             && let Some(length) = complexity.maximum_length
         {
@@ -38,12 +33,15 @@ impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
 
             if count > length as usize {
                 return Err(ValidationError::ComplexityMaximumCharLength(
-                    IDENTIFIER.to_owned(),
+                    complexity.identifier.to_owned(),
                     length,
                 ));
             }
         } else {
-            warn!("Complexidade {} não ativada", IDENTIFIER);
+            warn!(
+                "Complexidade {} não ativada",
+                complexity.identifier.to_owned(),
+            );
         }
 
         Ok(())
