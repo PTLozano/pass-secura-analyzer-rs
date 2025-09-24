@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use secure_string::SecureString;
+use secure_types::SecureString;
 
 use crate::domain::models::complexity::{Complexity, ComplexityType};
 
@@ -13,13 +13,15 @@ pub fn process_chars(password: SecureString, complexity: &Complexity) -> HashMap
     };
     let mut map = HashMap::new();
 
-    password.unsecure().chars().for_each(|c| {
-        if !chars.contains(c) {
-            return;
-        }
+    password.unlock_str(|unsecure| {
+        unsecure.chars().for_each(|c| {
+            if !chars.contains(c) {
+                return;
+            }
 
-        let counter = map.entry(c).or_insert(0);
-        *counter += 1;
+            let counter = map.entry(c).or_insert(0);
+            *counter += 1;
+        });
     });
 
     map

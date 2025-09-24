@@ -1,4 +1,4 @@
-use secure_string::SecureString;
+use secure_types::SecureString;
 
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
@@ -10,7 +10,7 @@ pub struct ValidateMaxCharLengthHandler;
 impl ValidateMaxCharLengthHandler {
     fn validate(password: &SecureString, max_length: u16) -> Result<(), ValidationError> {
         Self.execute(
-            || return password.unsecure().len() <= max_length as usize,
+            || password.char_len() <= max_length as usize,
             ValidationError::MaximumCharLength(max_length),
         )
     }

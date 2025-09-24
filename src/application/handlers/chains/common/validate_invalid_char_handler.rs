@@ -1,4 +1,4 @@
-use secure_string::SecureString;
+use secure_types::SecureString;
 
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
@@ -10,12 +10,7 @@ pub struct ValidateInvalidCharHandler;
 impl ValidateInvalidCharHandler {
     pub fn validate(password: &SecureString, invalid_chars: &str) -> Result<(), ValidationError> {
         Self.execute(
-            || {
-                !password
-                    .unsecure()
-                    .chars()
-                    .any(|c| invalid_chars.contains(c))
-            },
+            || !password.unlock_str(|unsecure| unsecure.chars().any(|c| invalid_chars.contains(c))),
             ValidationError::InvalidChar(invalid_chars.to_owned()),
         )
     }

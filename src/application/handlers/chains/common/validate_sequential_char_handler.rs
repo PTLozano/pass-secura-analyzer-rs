@@ -1,4 +1,4 @@
-use secure_string::SecureString;
+use secure_types::SecureString;
 
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
@@ -11,29 +11,31 @@ impl ValidateSequentialCharHandler {
     fn validate(password: &SecureString, max_sequential: u8) -> Result<(), ValidationError> {
         Self.execute(
             || {
-                if password.unsecure().len() < 2 {
+                if password.char_len() < 2 {
                     return true;
                 }
 
                 let mut count = 1;
-                let password_chars = password.unsecure().chars().collect::<Vec<char>>();
-                let mut previous = &password_chars[0];
+                password.unlock_str(|unsecure| {
+                    let password_chars = unsecure.chars().collect::<Vec<char>>();
+                    let mut previous = &password_chars[0];
 
-                for current in password_chars[1..].iter() {
-                    if (*previous as u32) + 1 == (*current as u32) {
-                        count = count + 1;
-                    } else {
-                        count = 1;
+                    for current in password_chars[1..].iter() {
+                        if (*previous as u32) + 1 == (*current as u32) {
+                            count = count + 1;
+                        } else {
+                            count = 1;
+                        }
+
+                        if count == max_sequential {
+                            return false;
+                        }
+
+                        previous = current;
                     }
 
-                    if count == max_sequential {
-                        return false;
-                    }
-
-                    previous = current;
-                }
-
-                return true;
+                    true
+                })
             },
             ValidationError::SequentialChar,
         )

@@ -1,4 +1,4 @@
-use secure_string::SecureString;
+use secure_types::SecureString;
 
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
@@ -10,7 +10,7 @@ pub struct ValidateMinCharLengthHandler;
 impl ValidateMinCharLengthHandler {
     fn validate(password: &SecureString, min_length: u16) -> Result<(), ValidationError> {
         Self.execute(
-            || return password.unsecure().len() >= min_length as usize,
+            || password.char_len() >= min_length as usize,
             ValidationError::MinimumCharLength(min_length),
         )
     }

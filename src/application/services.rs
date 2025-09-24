@@ -1,4 +1,4 @@
-use secure_string::SecureString;
+use secure_types::SecureString;
 
 use crate::{
     application::services::validate_basic_service::basic_validations,

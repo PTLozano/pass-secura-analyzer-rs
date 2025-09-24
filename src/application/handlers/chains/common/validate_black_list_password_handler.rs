@@ -1,4 +1,4 @@
-use secure_string::SecureString;
+use secure_types::SecureString;
 
 use crate::{
     application::handlers::chains::common::basic_validation::BasicHandler,
@@ -14,9 +14,11 @@ impl ValidateBlackListPasswordHandler {
     ) -> Result<(), ValidationError> {
         Self.execute(
             || {
-                !invalid_password
-                    .iter()
-                    .any(|e| e.to_ascii_lowercase() == password.unsecure().to_ascii_lowercase())
+                password.unlock_str(|unsecure| {
+                    !invalid_password
+                        .iter()
+                        .any(|e| e.to_ascii_lowercase() == unsecure.to_ascii_lowercase())
+                })
             },
             ValidationError::BlackList,
         )
