@@ -28,3 +28,20 @@ pub fn has_invalid_char(
 
     Ok(())
 }
+
+#[test]
+fn test_has_invalid_char() {
+    let password = SecureString::from("validPassword!");
+    let invalid_chars = Some("!@#$".to_string());
+    let result = has_invalid_char(&password, &invalid_chars);
+    assert!(result.is_err());
+    assert_eq!(
+        result.unwrap_err(),
+        ValidationError::InvalidChar("!@#$".to_string())
+    );
+    let password2 = SecureString::from("anotherValidPassword");
+    let result2 = has_invalid_char(&password2, &invalid_chars);
+    assert!(result2.is_ok());
+    let result3 = has_invalid_char(&password2, &None);
+    assert!(result3.is_ok());
+}

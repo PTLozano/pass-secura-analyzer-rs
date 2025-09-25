@@ -54,3 +54,17 @@ pub fn has_sequential_char(
 
     Ok(())
 }
+
+#[test]
+fn test_has_sequential_char() {
+    let password = SecureString::from("abcde12345");
+    let max_sequential = Some(4);
+    let result = has_sequential_char(&password, &max_sequential);
+    assert!(result.is_err());
+    assert_eq!(result.unwrap_err(), ValidationError::SequentialChar);
+    let password2 = SecureString::from("a1b2c3d4");
+    let result2 = has_sequential_char(&password2, &max_sequential);
+    assert!(result2.is_ok());
+    let result3 = has_sequential_char(&password2, &None);
+    assert!(result3.is_ok());
+}

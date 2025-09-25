@@ -28,3 +28,17 @@ pub fn is_bigger_than_maximum(
 
     Ok(())
 }
+
+#[test]
+fn test_is_bigger_than_maximum() {
+    let password = SecureString::from("validPassword");
+    let max_length = Some(10);
+    let result = is_bigger_than_maximum(&password, &max_length);
+    assert!(result.is_err());
+    assert_eq!(result.unwrap_err(), ValidationError::MaximumCharLength(10));
+    let password2 = SecureString::from("short");
+    let result2 = is_bigger_than_maximum(&password2, &max_length);
+    assert!(result2.is_ok());
+    let result3 = is_bigger_than_maximum(&password2, &None);
+    assert!(result3.is_ok());
+}

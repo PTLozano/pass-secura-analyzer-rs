@@ -37,3 +37,24 @@ pub fn is_forbidden_password(
 
     Ok(())
 }
+
+#[test]
+fn test_is_forbidden_password() {
+    let password = SecureString::from("password123");
+    let black_list = Some(vec![
+        "123456".to_string(),
+        "password".to_string(),
+        "password123".to_string(),
+    ]);
+
+    let result = is_forbidden_password(&password, &black_list);
+    assert!(result.is_err());
+    assert_eq!(result.unwrap_err(), ValidationError::BlackList);
+
+    let password2 = SecureString::from("uniquePassword!");
+    let result2 = is_forbidden_password(&password2, &black_list);
+    assert!(result2.is_ok());
+
+    let result3 = is_forbidden_password(&password2, &None);
+    assert!(result3.is_ok());
+}
