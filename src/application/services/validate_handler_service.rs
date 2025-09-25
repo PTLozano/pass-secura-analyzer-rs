@@ -4,10 +4,10 @@ use crate::{
     application::{
         chains::Handler,
         handlers::chains::{
-            validate_max_char_length_handler::ValidateBiggerThanMinimumCharLengthHandler,
-            validate_max_repeated_char_handler::ValidateMaximumRepeatedCharHandler,
-            validate_min_char_length_handler::ValidateLowerThanMinimumCharLengthHandler,
-            validate_min_repeated_char_handler::ValidateMinimumRepeatedCharHandler,
+            validate_max_char_length_handler::ValidateMaxCharLengthHandler,
+            validate_max_repeated_char_handler::ValidateMaxRepeatedCharHandler,
+            validate_min_char_length_handler::ValidateMinCharLengthHandler,
+            validate_min_repeated_char_handler::ValidateMinRepeatedCharHandler,
         },
         services::process_password::process_chars,
     },
@@ -47,23 +47,19 @@ async fn get_validator_handlers(complexity: &Complexity) -> Option<Box<dyn Handl
     let mut chain: Option<Box<dyn Handler>> = None;
 
     if complexity.minimum_length.is_some() {
-        chain = Some(Box::new(ValidateLowerThanMinimumCharLengthHandler::new(
-            None,
-        )));
+        chain = Some(Box::new(ValidateMinCharLengthHandler::new(None)));
     };
 
     if complexity.maximum_length.is_some() {
-        chain = Some(Box::new(ValidateBiggerThanMinimumCharLengthHandler::new(
-            chain,
-        )));
+        chain = Some(Box::new(ValidateMaxCharLengthHandler::new(chain)));
     };
 
     if complexity.minimum_repeat_char_count.is_some() {
-        chain = Some(Box::new(ValidateMinimumRepeatedCharHandler::new(chain)));
+        chain = Some(Box::new(ValidateMinRepeatedCharHandler::new(chain)));
     };
 
     if complexity.minimum_repeat_char_count.is_some() {
-        chain = Some(Box::new(ValidateMaximumRepeatedCharHandler::new(chain)));
+        chain = Some(Box::new(ValidateMaxRepeatedCharHandler::new(chain)));
     };
 
     if chain.is_some() { chain } else { None }

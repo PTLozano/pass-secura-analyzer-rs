@@ -25,14 +25,19 @@ pub fn is_lower_than_minimum(
     return ValidateMinCharLengthHandler::validate(&password, min_length);
 }
 
-#[test]
-fn test_is_lower_than_minimum() {
-    let password = SecureString::from("short");
-    let min_length = 10;
-    let result = is_lower_than_minimum(&password, min_length);
-    assert!(result.is_err());
-    assert_eq!(result.unwrap_err(), ValidationError::MinimumCharLength(10));
-    let password2 = SecureString::from("validPassword");
-    let result2 = is_lower_than_minimum(&password2, min_length);
-    assert!(result2.is_ok());
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_is_lower_than_minimum() {
+        let password = SecureString::from("short");
+        let min_length = 10;
+        let result = is_lower_than_minimum(&password, min_length);
+        assert!(result.is_err());
+        assert_eq!(result.unwrap_err(), ValidationError::MinimumCharLength(10));
+        let password2 = SecureString::from("validPassword");
+        let result2 = is_lower_than_minimum(&password2, min_length);
+        assert!(result2.is_ok());
+    }
 }

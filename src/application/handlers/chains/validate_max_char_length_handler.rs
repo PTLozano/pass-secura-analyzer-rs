@@ -6,17 +6,17 @@ use crate::{
     domain::{enums::ValidationError, models::complexity::Complexity},
 };
 
-pub struct ValidateBiggerThanMinimumCharLengthHandler {
+pub struct ValidateMaxCharLengthHandler {
     next: Option<Box<dyn Handler>>,
 }
 
-impl ValidateBiggerThanMinimumCharLengthHandler {
+impl ValidateMaxCharLengthHandler {
     pub fn new(next: Option<Box<dyn Handler + 'static>>) -> Self {
         Self { next }
     }
 }
 
-impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
+impl Handler for ValidateMaxCharLengthHandler {
     fn next(&mut self) -> &mut Option<Box<dyn Handler>> {
         &mut self.next
     }
@@ -32,7 +32,7 @@ impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
             let count = self.count_chars_by_key_type(char_map, complexity);
 
             if count > length as usize {
-                return Err(ValidationError::ComplexityMaximumCharLength(
+                return Err(ValidationError::ComplexityMaxCharLength(
                     complexity.identifier.to_owned(),
                     length,
                 ));
@@ -45,5 +45,45 @@ impl Handler for ValidateBiggerThanMinimumCharLengthHandler {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::domain::models::complexity::ComplexityType;
+
+    use super::*;
+
+    #[test]
+    fn test_validate_bigger_than_minimum_char_length_handler() {
+        let complexity = Complexity {
+            enabled: true,
+            identifier: "TEST".to_owned(),
+            complexity_type: ComplexityType::Lowercase("abcde".to_owned()),
+            minimum_length: None,
+            maximum_length: Some(4),
+            minimum_repeat_char_count: None,
+            maximum_repeat_char_count: None,
+        };
+
+        let handler = ValidateMaxCharLengthHandler::new(None);
+
+        let mut char_map = HashMap::new();
+        char_map.insert('a', 1);
+        char_map.insert('b', 2);
+        char_map.insert('c', 3);
+        char_map.insert('d', 4);
+
+        let result = handler.handle(&char_map, &complexity);
+        assert!(result.is_ok());
+
+        char_map.insert('e', 5);
+
+        let result = handler.handle(&char_map, &complexity);
+        assert!(result.is_err());
+        assert_eq!(
+            result.unwrap_err(),
+            ValidationError::ComplexityMaxCharLength("TEST".to_owned(), 4)
+        );
     }
 }

@@ -7,10 +7,10 @@ pub enum ValidationError {
     InvalidChar(String),
     MaximumCharLength(u16),
     MinimumCharLength(u16),
-    ComplexityMaximumCharLength(String, u16),
-    ComplexityMaximumRepeatedCharLength(String, u16),
-    ComplexityMinimumCharLength(String, u16),
-    ComplexityMinimumRepeatedCharLength(String, u16),
+    ComplexityMaxCharLength(String, u16),
+    ComplexityMaxRepeatedCharLength(String, u16),
+    ComplexityMinCharLength(String, u16),
+    ComplexityMinRepeatedCharLength(String, u16),
 }
 
 impl Display for ValidationError {
@@ -41,22 +41,22 @@ impl Display for ValidationError {
             ValidationError::MinimumCharLength(value) => {
                 write!(f, "A senha deve conter no mínimo {} caracter(es)", value)
             }
-            ValidationError::ComplexityMaximumCharLength(identifier, value) => write!(
+            ValidationError::ComplexityMaxCharLength(identifier, value) => write!(
                 f,
                 "A senha deve conter no máximo {} caracter(es) para {}",
                 value, identifier
             ),
-            ValidationError::ComplexityMaximumRepeatedCharLength(identifier, value) => write!(
+            ValidationError::ComplexityMaxRepeatedCharLength(identifier, value) => write!(
                 f,
                 "Quantidade máxima de caracteres iguais é de {} para {}",
                 value, identifier
             ),
-            ValidationError::ComplexityMinimumCharLength(identifier, value) => write!(
+            ValidationError::ComplexityMinCharLength(identifier, value) => write!(
                 f,
                 "A senha deve conter no mínimo {} caracter(es) para {}",
                 value, identifier
             ),
-            ValidationError::ComplexityMinimumRepeatedCharLength(identifier, value) => write!(
+            ValidationError::ComplexityMinRepeatedCharLength(identifier, value) => write!(
                 f,
                 "Quantidade mínima de caracteres iguais é de {} para {}",
                 value, identifier
