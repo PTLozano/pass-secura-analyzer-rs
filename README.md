@@ -1,4 +1,4 @@
-# password-validation-rs
+# Cryptovault Analyzer
 
 A small Rust service/library that validates password strength and structural constraints via a layered (basic + complexity) rule set exposed through an HTTP endpoint using `axum`.
 
@@ -33,7 +33,7 @@ The core goals:
 
 ## 1. Features
 
-- Password validation endpoint: `POST /api/password/validate`
+- Password validation endpoint: `POST /validate`
 - Basic rules:
   - Minimum length
   - Optional maximum length
@@ -85,7 +85,7 @@ cargo test
 ## 3. HTTP API
 
 ### Endpoint
-`POST /api/password/validate`
+`POST /validate`
 
 ### Request Body (JSON)
 ```json
@@ -404,7 +404,7 @@ MIT (see `Cargo.toml` metadata). Add a dedicated `LICENSE` file for clarity if d
 ## Example cURL
 
 ```bash
-curl -X POST http://localhost:8080/api/password/validate \
+curl -X POST http://localhost:8080/validate \
   -H "Content-Type: application/json" \
   -d '{"password":"Aa1!Bb2@"}'
 ```
@@ -437,7 +437,3 @@ Failure (e.g., too short):
 2. Create feature branch
 3. Add tests for new behavior
 4. Open PR describing changes & rationale
-
----
-
-If you need enhancements or would like a configuration loader / OpenAPI spec, feel free to request it. Happy coding!

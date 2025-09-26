@@ -14,7 +14,7 @@ async fn main() {
 
     let bind = format!("0.0.0.0:{}", settings.port);
 
-    let app = Router::new().route("/api/password/validate", post(password_handlers::validate));
+    let app = Router::new().route("/validate", post(password_handlers::validate));
 
     info!("Starting server on http://{}", bind);
 
