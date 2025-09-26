@@ -23,7 +23,7 @@ pub fn is_bigger_than_maximum(
     max_length: &Option<u16>,
 ) -> Result<(), ValidationError> {
     if let Some(max_length) = max_length {
-        return ValidateMaxCharLengthHandler::validate(&password, *max_length);
+        return ValidateMaxCharLengthHandler::validate(password, *max_length);
     }
 
     Ok(())

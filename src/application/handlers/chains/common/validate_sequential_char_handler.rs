@@ -49,7 +49,7 @@ pub fn has_sequential_char(
     max_sequential: &Option<u8>,
 ) -> Result<(), ValidationError> {
     if let Some(max_sequential) = max_sequential {
-        return ValidateSequentialCharHandler::validate(&password, *max_sequential);
+        return ValidateSequentialCharHandler::validate(password, *max_sequential);
     }
 
     Ok(())

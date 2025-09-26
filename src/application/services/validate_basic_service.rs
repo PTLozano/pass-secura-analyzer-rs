@@ -12,30 +12,15 @@ use crate::{
 };
 
 pub fn basic_validations(password: &SecureString, config: &Config) -> Result<(), ValidationError> {
-    let result = is_lower_than_minimum(password, config.minimum_length);
-    if result.is_err() {
-        return result;
-    }
+    is_lower_than_minimum(password, config.minimum_length)?;
 
-    let result = is_bigger_than_maximum(password, &config.maximum_length);
-    if result.is_err() {
-        return result;
-    }
+    is_bigger_than_maximum(password, &config.maximum_length)?;
 
-    let result = has_invalid_char(password, &config.invalid_char);
-    if result.is_err() {
-        return result;
-    }
+    has_invalid_char(password, &config.invalid_char)?;
 
-    let result = is_forbidden_password(password, &config.black_list_passwords);
-    if result.is_err() {
-        return result;
-    }
+    is_forbidden_password(password, &config.black_list_passwords)?;
 
-    let result = has_sequential_char(password, &config.max_sequence_chars);
-    if result.is_err() {
-        return result;
-    }
+    has_sequential_char(password, &config.max_sequence_chars)?;
 
     Ok(())
 }

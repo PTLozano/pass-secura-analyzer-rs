@@ -22,7 +22,7 @@ pub fn is_lower_than_minimum(
     password: &SecureString,
     min_length: u16,
 ) -> Result<(), ValidationError> {
-    return ValidateMinCharLengthHandler::validate(&password, min_length);
+    ValidateMinCharLengthHandler::validate(password, min_length)
 }
 
 #[cfg(test)]

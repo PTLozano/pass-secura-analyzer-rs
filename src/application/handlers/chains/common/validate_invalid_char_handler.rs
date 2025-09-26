@@ -23,7 +23,7 @@ pub fn has_invalid_char(
     invalid_char: &Option<String>,
 ) -> Result<(), ValidationError> {
     if let Some(invalid_char) = invalid_char {
-        return ValidateInvalidCharHandler::validate(&password, &invalid_char);
+        return ValidateInvalidCharHandler::validate(password, &invalid_char);
     }
 
     Ok(())

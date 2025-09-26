@@ -25,11 +25,11 @@ pub async fn custom_validations(
             continue;
         }
 
-        let password_hash = process_chars(password.clone(), &complexity);
-
         let mut validate = validators.unwrap();
 
-        let result = validate.execute(&password_hash, &complexity);
+        let password_hash = process_chars(password.clone(), complexity);
+
+        let result = validate.execute(&password_hash, complexity);
 
         if result.is_err() {
             return result;

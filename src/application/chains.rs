@@ -11,11 +11,7 @@ pub trait Handler {
         char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> Result<(), ValidationError> {
-        let result = self.handle(char_map, complexity);
-
-        if result.is_err() {
-            return result;
-        }
+        self.handle(char_map, complexity)?;
 
         if let Some(next) = &mut self.next() {
             return next.execute(char_map, complexity);
