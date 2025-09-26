@@ -22,7 +22,7 @@ impl ValidateSequentialCharHandler {
 
                     for current in password_chars[1..].iter() {
                         if (*previous as u32) + 1 == (*current as u32) {
-                            count = count + 1;
+                            count += 1;
                         } else {
                             count = 1;
                         }

@@ -31,7 +31,9 @@ impl Handler for ValidateMinCharLengthHandler {
         {
             let count = self.count_chars_by_key_type(char_map, complexity);
 
-            if count < length as usize {
+            println!("{char_map:#?}");
+
+            if count < length {
                 return Err(ValidationError::ComplexityMinCharLength(
                     complexity.identifier.to_owned(),
                     length,

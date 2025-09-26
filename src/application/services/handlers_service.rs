@@ -19,7 +19,7 @@ pub async fn custom_validations(
     complexities: &[Complexity],
 ) -> Result<(), ValidationError> {
     for complexity in complexities {
-        let validators = get_validator_handlers(&complexity).await;
+        let validators = get_handlers(complexity).await;
 
         if validators.is_none() {
             continue;
@@ -29,17 +29,13 @@ pub async fn custom_validations(
 
         let password_hash = process_chars(password.clone(), complexity);
 
-        let result = validate.execute(&password_hash, complexity);
-
-        if result.is_err() {
-            return result;
-        };
+        validate.execute(&password_hash, complexity)?;
     }
 
     Ok(())
 }
 
-async fn get_validator_handlers(complexity: &Complexity) -> Option<Box<dyn Handler>> {
+async fn get_handlers(complexity: &Complexity) -> Option<Box<dyn Handler>> {
     if !complexity.enabled {
         return None;
     }

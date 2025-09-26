@@ -31,7 +31,7 @@ impl Handler for ValidateMaxCharLengthHandler {
         {
             let count = self.count_chars_by_key_type(char_map, complexity);
 
-            if count > length as usize {
+            if count > length {
                 return Err(ValidationError::ComplexityMaxCharLength(
                     complexity.identifier.to_owned(),
                     length,
@@ -61,7 +61,7 @@ mod tests {
             identifier: "TEST".to_owned(),
             complexity_type: ComplexityType::Lowercase("abcde".to_owned()),
             minimum_length: None,
-            maximum_length: Some(4),
+            maximum_length: Some(10),
             minimum_repeat_char_count: None,
             maximum_repeat_char_count: None,
         };
@@ -83,7 +83,7 @@ mod tests {
         assert!(result.is_err());
         assert_eq!(
             result.unwrap_err(),
-            ValidationError::ComplexityMaxCharLength("TEST".to_owned(), 4)
+            ValidationError::ComplexityMaxCharLength("TEST".to_owned(), 10)
         );
     }
 }

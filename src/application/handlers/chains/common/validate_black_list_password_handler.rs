@@ -17,7 +17,7 @@ impl ValidateBlackListPasswordHandler {
                 password.unlock_str(|unsecure| {
                     !invalid_password
                         .iter()
-                        .any(|e| e.to_ascii_lowercase() == unsecure.to_ascii_lowercase())
+                        .any(|e| e.eq_ignore_ascii_case(unsecure))
                 })
             },
             ValidationError::BlackList,
@@ -32,7 +32,7 @@ pub fn is_forbidden_password(
     password_list: &Option<Vec<String>>,
 ) -> Result<(), ValidationError> {
     if let Some(password_list) = password_list {
-        return ValidateBlackListPasswordHandler::validate(&password, password_list);
+        return ValidateBlackListPasswordHandler::validate(password, password_list);
     }
 
     Ok(())
