@@ -33,21 +33,6 @@ pub trait Handler {
         char_map: &HashMap<char, u16>,
         complexity: &Complexity,
     ) -> u16 {
-        // Está contando a quantidade de caracteres distintos
-        // e não a quantidade total de caracteres
-        // match complexity.complexity_type {
-        //     ComplexityType::Lowercase(_) => {
-        //         char_map.keys().filter(|f| f.is_ascii_lowercase()).count()
-        //     }
-        //     ComplexityType::Uppercase(_) => {
-        //         char_map.keys().filter(|f| f.is_ascii_uppercase()).count()
-        //     }
-        //     ComplexityType::Number(_) => char_map.keys().filter(|f| f.is_ascii_digit()).count(),
-        //     ComplexityType::SpecialChar(_) =>
-        //         char_map.keys().filter(|f| f.is_ascii_punctuation()).count()
-        // }
-
-        // Contar quantidade total de caracteres != contar quantidade de caracteres distintos
         match complexity.complexity_type {
             ComplexityType::Lowercase(_) => char_map
                 .iter()
