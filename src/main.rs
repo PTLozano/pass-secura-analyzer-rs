@@ -1,5 +1,5 @@
 use axum::{Router, routing::post};
-use log::info;
+use tracing::info;
 
 use crate::{application::handlers::routes::password_handlers, domain::models::settings::Settings};
 

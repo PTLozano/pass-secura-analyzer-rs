@@ -121,7 +121,6 @@ name = "cryptovault-analyzer"
 version = "0.1.0"
 dependencies = [
  "axum",
- "log",
  "secure-types",
  "serde",
  "serde_json",

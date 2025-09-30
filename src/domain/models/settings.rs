@@ -1,5 +1,5 @@
-use log::trace;
 use serde::Deserialize;
+use tracing::trace;
 
 #[derive(Deserialize, Clone)]
 pub struct Settings {

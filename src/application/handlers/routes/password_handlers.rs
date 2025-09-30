@@ -3,7 +3,7 @@ use crate::{
     application::services::validate_password, domain::dtos::response::PasswordValidationResponse,
 };
 use axum::{extract::Json, http::StatusCode};
-use log::info;
+use tracing::info;
 
 use crate::domain::dtos::{request, response};
 

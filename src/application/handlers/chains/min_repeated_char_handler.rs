@@ -1,22 +1,22 @@
-use log::warn;
 use std::collections::HashMap;
+use tracing::warn;
 
 use crate::{
     application::chains::Handler,
     domain::{enums::ValidationError, models::complexity::Complexity},
 };
 
-pub struct ValidateMaxRepeatedCharHandler {
+pub struct MinRepeatedCharHandler {
     next: Option<Box<dyn Handler>>,
 }
 
-impl ValidateMaxRepeatedCharHandler {
+impl MinRepeatedCharHandler {
     pub fn new(next: Option<Box<dyn Handler + 'static>>) -> Self {
         Self { next }
     }
 }
 
-impl Handler for ValidateMaxRepeatedCharHandler {
+impl Handler for MinRepeatedCharHandler {
     fn next(&mut self) -> &mut Option<Box<dyn Handler>> {
         &mut self.next
     }
@@ -27,12 +27,12 @@ impl Handler for ValidateMaxRepeatedCharHandler {
         complexity: &Complexity,
     ) -> Result<(), ValidationError> {
         if complexity.enabled
-            && let Some(length) = complexity.maximum_repeat_char_count
+            && let Some(length) = complexity.minimum_repeat_char_count
         {
-            let sum = char_map.values().max().unwrap_or(&0);
+            let sum = char_map.values().min().unwrap_or(&0);
 
-            if length < *sum {
-                return Err(ValidationError::ComplexityMaxRepeatedCharLength(
+            if length > *sum {
+                return Err(ValidationError::ComplexityMinRepeatedCharLength(
                     complexity.identifier.to_owned(),
                     length,
                 ));
@@ -55,32 +55,53 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_validate_maximum_repeated_char_handler() {
+    fn test_min_repeated_char_handler_valid() {
         let complexity = Complexity {
             enabled: true,
             identifier: "TEST".to_owned(),
             minimum_length: None,
             maximum_length: None,
-            minimum_repeat_char_count: None,
-            maximum_repeat_char_count: Some(3),
+            minimum_repeat_char_count: Some(2),
+            maximum_repeat_char_count: None,
             complexity_type: ComplexityType::Lowercase("abcd".to_owned()),
         };
+
         let mut char_map = HashMap::new();
-        char_map.insert('a', 1);
+        char_map.insert('a', 5);
         char_map.insert('b', 2);
         char_map.insert('c', 3);
 
-        let handler = ValidateMaxRepeatedCharHandler::new(None);
+        let handler = MinRepeatedCharHandler::new(None);
 
         let result = handler.handle(&char_map, &complexity);
         assert!(result.is_ok());
+    }
 
-        char_map.insert('d', 4);
+    #[test]
+    fn test_min_repeated_char_handler_invalid() {
+        let complexity = Complexity {
+            enabled: true,
+            identifier: "TEST".to_owned(),
+            minimum_length: None,
+            maximum_length: None,
+            minimum_repeat_char_count: Some(2),
+            maximum_repeat_char_count: None,
+            complexity_type: ComplexityType::Lowercase("abcd".to_owned()),
+        };
+
+        let mut char_map = HashMap::new();
+        char_map.insert('a', 5);
+        char_map.insert('b', 2);
+        char_map.insert('c', 3);
+        char_map.insert('d', 1);
+
+        let handler = MinRepeatedCharHandler::new(None);
+
         let result = handler.handle(&char_map, &complexity);
         assert!(result.is_err());
         assert_eq!(
             result.unwrap_err(),
-            ValidationError::ComplexityMaxRepeatedCharLength("TEST".to_owned(), 3)
+            ValidationError::ComplexityMinRepeatedCharLength("TEST".to_owned(), 2)
         );
     }
 }

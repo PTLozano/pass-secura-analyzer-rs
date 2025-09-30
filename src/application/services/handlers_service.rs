@@ -1,16 +1,7 @@
 use secure_types::SecureString;
 
 use crate::{
-    application::{
-        chains::Handler,
-        handlers::chains::{
-            validate_max_char_length_handler::ValidateMaxCharLengthHandler,
-            validate_max_repeated_char_handler::ValidateMaxRepeatedCharHandler,
-            validate_min_char_length_handler::ValidateMinCharLengthHandler,
-            validate_min_repeated_char_handler::ValidateMinRepeatedCharHandler,
-        },
-        services::process_password::process_chars,
-    },
+    application::services::process_password::process_chars,
     domain::{enums::ValidationError, models::complexity::Complexity},
 };
 
@@ -19,44 +10,70 @@ pub async fn custom_validations(
     complexities: &[Complexity],
 ) -> Result<(), ValidationError> {
     for complexity in complexities {
-        let validators = get_handlers(complexity).await;
+        let handlers = complexity.get_handlers();
 
-        if validators.is_none() {
-            continue;
+        if let Some(mut validate) = handlers {
+            let password_hash = process_chars(password.clone(), complexity);
+
+            validate.execute(&password_hash, complexity)?;
         }
-
-        let mut validate = validators.unwrap();
-
-        let password_hash = process_chars(password.clone(), complexity);
-
-        validate.execute(&password_hash, complexity)?;
     }
 
     Ok(())
 }
 
-async fn get_handlers(complexity: &Complexity) -> Option<Box<dyn Handler>> {
-    if !complexity.enabled {
-        return None;
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::enums::ValidationError;
+    use crate::domain::models::complexity::Complexity;
+    use crate::domain::models::complexity::ComplexityType;
+    use secure_types::SecureString;
+
+    #[tokio::test]
+    async fn test_custom_validations() {
+        let complexity = Complexity {
+            enabled: true,
+            minimum_length: None,
+            maximum_length: None,
+            minimum_repeat_char_count: None,
+            maximum_repeat_char_count: None,
+            complexity_type: ComplexityType::Lowercase("abcdefghijklmnopqrstuvwxyz".to_string()),
+            identifier: "lowercase".to_string(),
+        };
+
+        let password = SecureString::from("eababcdcdeABC123!@#");
+        let complexities = vec![complexity];
+        let result = custom_validations(password, &complexities).await;
+        assert!(result.is_ok());
     }
 
-    let mut chain: Option<Box<dyn Handler>> = None;
+    #[tokio::test]
+    async fn test_custom_validations_no_complexities() {
+        let password = SecureString::from("eababcdcdeABC123!@#");
+        let complexities: Vec<Complexity> = vec![];
+        let result = custom_validations(password, &complexities).await;
+        assert!(result.is_ok());
+    }
 
-    if complexity.minimum_length.is_some() {
-        chain = Some(Box::new(ValidateMinCharLengthHandler::new(None)));
-    };
-
-    if complexity.maximum_length.is_some() {
-        chain = Some(Box::new(ValidateMaxCharLengthHandler::new(chain)));
-    };
-
-    if complexity.minimum_repeat_char_count.is_some() {
-        chain = Some(Box::new(ValidateMinRepeatedCharHandler::new(chain)));
-    };
-
-    if complexity.minimum_repeat_char_count.is_some() {
-        chain = Some(Box::new(ValidateMaxRepeatedCharHandler::new(chain)));
-    };
-
-    if chain.is_some() { chain } else { None }
+    #[tokio::test]
+    async fn test_custom_validations_invalid() {
+        let complexity = Complexity {
+            enabled: true,
+            minimum_length: Some(10),
+            maximum_length: None,
+            minimum_repeat_char_count: None,
+            maximum_repeat_char_count: None,
+            complexity_type: ComplexityType::Lowercase("abcdefghijklmnopqrstuvwxyz".to_string()),
+            identifier: "lowercase".to_string(),
+        };
+        let password = SecureString::from("abc");
+        let complexities = vec![complexity];
+        let result = custom_validations(password, &complexities).await;
+        assert!(result.is_err());
+        assert_eq!(
+            result.unwrap_err(),
+            ValidationError::ComplexityMinCharLength("lowercase".to_string(), 10)
+        );
+    }
 }
