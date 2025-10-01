@@ -43,9 +43,11 @@ mod tests {
             result.unwrap_err(),
             ValidationError::InvalidChar("!@#$".to_string())
         );
+
         let password2 = SecureString::from("validPassword");
         let result2 = has_invalid_char(&password2, &invalid_chars);
         assert!(result2.is_ok());
+
         let result3 = has_invalid_char(&password2, &None);
         assert!(result3.is_ok());
     }
