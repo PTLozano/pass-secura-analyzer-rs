@@ -121,6 +121,7 @@ name = "cryptovault-analyzer"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "http-body-util",
  "hyper",
  "secure-types",
  "serde",
