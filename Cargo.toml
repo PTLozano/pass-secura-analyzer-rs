@@ -2,7 +2,7 @@
 name = "cryptovault-analyzer"
 version = "0.1.0"
 edition = "2024"
-authors = ["Pedro Lozano <pedro.lozano@fatec.sp.gov.br>"]
+authors = ["Pedro Lozano <contact@pedrolozano.dev>"]
 description = "A Rust library for analyze password strength and complexity."
 license = "MIT"
 repository = "https://github.com/PTLozano/cryptovault-analyzer"
