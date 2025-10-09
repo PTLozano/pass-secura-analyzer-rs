@@ -1,7 +1,7 @@
-use cryptovault_analyzer::domain::dtos::request::PasswordValidationRequest;
-use cryptovault_analyzer::{build_app, domain::dtos::response::PasswordValidationResponse};
 use http_body_util::BodyExt;
 use hyper::{Request, StatusCode};
+use pass_secura_analyzer::domain::dtos::request::PasswordValidationRequest;
+use pass_secura_analyzer::{build_app, domain::dtos::response::PasswordValidationResponse};
 use tower::ServiceExt;
 
 #[tokio::test]

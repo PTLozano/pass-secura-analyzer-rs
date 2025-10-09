@@ -1,4 +1,4 @@
-use cryptovault_analyzer::build_app;
+use pass_secura_analyzer::build_app;
 use tracing::info;
 
 use crate::domain::models::settings::Settings;
