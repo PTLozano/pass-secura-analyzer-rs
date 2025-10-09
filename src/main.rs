@@ -12,7 +12,7 @@ async fn main() {
 
     let settings = Settings::build();
 
-    let bind = format!("0.0.0.0:{}", settings.port);
+    let bind = format!("{}:{}", settings.host, settings.port);
 
     info!("Starting server on http://{}", bind);
 

@@ -1,4 +1,5 @@
 use serde::Deserialize;
+use tokio::fs;
 
 use crate::domain::models::complexity::{Complexity, ComplexityType};
 
@@ -10,6 +11,24 @@ pub struct Config {
     pub max_sequence_chars: Option<u8>,
     pub black_list_passwords: Option<Vec<String>>,
     pub complexities: Option<Vec<Complexity>>,
+}
+
+impl Config {
+    pub async fn load() -> Self {
+        if let Ok(file_path) = std::env::var("CONFIG_PATH") {
+            let contents = fs::read_to_string(file_path).await;
+
+            if let Err(_) = contents {
+                return Config::default();
+            }
+
+            let settings = contents.unwrap();
+
+            return serde_json::from_str(&settings).unwrap_or_else(|_| Config::default());
+        }
+
+        Config::default()
+    }
 }
 
 impl Default for Config {

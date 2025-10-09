@@ -10,7 +10,7 @@ use crate::domain::dtos::{request, response};
 pub async fn validate(
     Json(payload): Json<request::PasswordValidationRequest>,
 ) -> (StatusCode, Json<response::PasswordValidationResponse>) {
-    let config: Config = Config::default();
+    let config = Config::load().await;
 
     let result = validate_password(config, payload.password).await;
 
