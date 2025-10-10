@@ -1,36 +1,72 @@
+use std::sync::Arc;
+
+use fluent_templates::{LanguageIdentifier, static_loader};
+use once_cell::sync::Lazy;
 use serde::Deserialize;
+use tokio::sync::RwLock;
 use tracing::trace;
 
-#[derive(Deserialize, Clone)]
-pub struct Settings {
-    pub host: String,
-    pub port: u16,
+static_loader! {
+    pub static LOCALES = {
+        locales: "./locales",
+        fallback_language: "en-US"
+    };
 }
 
-impl Settings {
-    pub fn build() -> Self {
-        let mut host = "0.0.0.0".to_owned();
-        if let Ok(converted) = std::env::var("HOST") {
-            host = converted;
+#[derive(Deserialize, Clone)]
+pub struct AppSettings {
+    pub host: String,
+    pub port: u16,
+    pub lang: LanguageIdentifier,
+}
+
+pub static CONFIG: Lazy<Arc<RwLock<AppSettings>>> =
+    Lazy::new(|| Arc::new(RwLock::new(AppSettings::build())));
+
+pub async fn get_app_settings() -> AppSettings {
+    CONFIG.read().await.clone()
+}
+
+impl AppSettings {
+    fn build() -> Self {
+        let host = Self::get_env_string("HOST", "0.0.0.0");
+
+        let port = Self::get_env_u16("PORT", 8080);
+
+        let lang = Self::get_env_string("LANG", "en-US")
+            .parse()
+            .unwrap_or("en-US".parse().unwrap());
+
+        Self { host, port, lang }
+    }
+
+    fn get_env_string(env_name: &str, default_value: &str) -> String {
+        let mut value = default_value.to_owned();
+        if let Ok(converted) = std::env::var(env_name) {
+            value = converted;
         } else {
             trace!(
-                "Invalid or missing HOST environment variable, using default value: {}",
-                host
+                "Invalid or missing {} environment variable, using default value: {}",
+                env_name, value,
             );
         }
 
-        let mut port = 8080;
-        if let Ok(converted) = std::env::var("PORT")
+        value
+    }
+
+    fn get_env_u16(env_name: &str, default_value: u16) -> u16 {
+        let mut value = default_value.to_owned();
+        if let Ok(converted) = std::env::var(env_name)
             && let Ok(p) = converted.parse::<u16>()
         {
-            port = p;
+            value = p;
         } else {
             trace!(
-                "Invalid or missing PORT environment variable, using default value: {}",
-                port
+                "Invalid or missing {} environment variable, using default value: {}",
+                env_name, value,
             );
         }
 
-        Self { host, port }
+        value
     }
 }

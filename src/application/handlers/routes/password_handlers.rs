@@ -1,6 +1,6 @@
-use crate::domain::models::config::Config;
 use crate::{
-    application::services::validate_password, domain::dtos::response::PasswordValidationResponse,
+    application::services::validate_password,
+    domain::{dtos::response::PasswordValidationResponse, models::config::Config},
 };
 use axum::{extract::Json, http::StatusCode};
 use tracing::info;
