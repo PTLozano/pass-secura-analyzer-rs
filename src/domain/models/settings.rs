@@ -1,9 +1,8 @@
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 
 use fluent_templates::{LanguageIdentifier, static_loader};
 use once_cell::sync::Lazy;
 use serde::Deserialize;
-use tokio::sync::RwLock;
 use tracing::trace;
 
 static_loader! {
@@ -24,7 +23,11 @@ pub static CONFIG: Lazy<Arc<RwLock<AppSettings>>> =
     Lazy::new(|| Arc::new(RwLock::new(AppSettings::build())));
 
 pub async fn get_app_settings() -> AppSettings {
-    CONFIG.read().await.clone()
+    CONFIG.read().unwrap().clone()
+}
+
+pub fn get_lang() -> LanguageIdentifier {
+    CONFIG.read().unwrap().lang.clone()
 }
 
 impl AppSettings {

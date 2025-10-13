@@ -1,2 +1,13 @@
-hello-world = Hello World!
-greeting = Hello { $name }!
+complexity-lowercase-letters = lowercase letters
+complexity-uppercase-letters = uppercase letters
+complexity-numbers = numbers
+complexity-special-characters = special characters
+error-black-list = The password cannot be used because it is on the list of prohibited passwords
+error-sequential-char = The password cannot contain sequential characters like "123", "abc" or special ones like "#$%"
+error-invalid-char = The password cannot contain one or more of the following characters "{ $value }"
+error-maximum-char-length = The password must contain at most { $value } character(s)
+error-minimum-char-length = The password must contain at least { $value } character(s)
+error-complexity-max-char-length = The password must contain at most { $value } character(s) for { $identifier }
+error-complexity-max-repeated-char-length = The maximum number of repeated characters is { $value } for { $identifier }
+error-complexity-min-char-length = The password must contain at least { $value } character(s) for { $identifier }
+error-complexity-min-repeated-char-length = The minimum number of repeated characters is { $value } for { $identifier }

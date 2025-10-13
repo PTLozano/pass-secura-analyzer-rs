@@ -1,7 +1,11 @@
+use fluent_templates::Loader;
 use serde::Deserialize;
 use tokio::fs;
 
-use crate::domain::models::complexity::{Complexity, ComplexityType};
+use crate::domain::models::{
+    complexity::{Complexity, ComplexityType},
+    settings::{self, LOCALES},
+};
 
 #[derive(Deserialize, Clone)]
 pub struct Config {
@@ -18,7 +22,7 @@ impl Config {
         if let Ok(file_path) = std::env::var("CONFIG_PATH") {
             let contents = fs::read_to_string(file_path).await;
 
-            if let Err(_) = contents {
+            if contents.is_err() {
                 return Config::default();
             }
 
@@ -33,6 +37,8 @@ impl Config {
 
 impl Default for Config {
     fn default() -> Self {
+        let lang = settings::get_lang();
+
         Self {
             minimum_length: 8,
             maximum_length: Some(64),
@@ -53,7 +59,7 @@ impl Default for Config {
                     complexity_type: ComplexityType::Lowercase(
                         "abcdefghijklmnopqrstuvwxyz".to_string(),
                     ),
-                    identifier: "letras minúsculas".to_string(),
+                    identifier: LOCALES.lookup(&lang, "complexity-lowercase-letters"),
                 },
                 Complexity {
                     enabled: true,
@@ -64,7 +70,7 @@ impl Default for Config {
                     complexity_type: ComplexityType::Uppercase(
                         "ABCDEFGHIJKLMNOPQRSTUVWXYZ".to_string(),
                     ),
-                    identifier: "letras maiúsculas".to_string(),
+                    identifier: LOCALES.lookup(&lang, "complexity-uppercase-letters"),
                 },
                 Complexity {
                     enabled: true,
@@ -73,7 +79,7 @@ impl Default for Config {
                     maximum_length: None,
                     maximum_repeat_char_count: None,
                     complexity_type: ComplexityType::Number("0123456789".to_string()),
-                    identifier: "números".to_string(),
+                    identifier: LOCALES.lookup(&lang, "complexity-numbers"),
                 },
                 Complexity {
                     enabled: true,
@@ -84,7 +90,7 @@ impl Default for Config {
                     complexity_type: ComplexityType::SpecialChar(
                         "!@#$%^&*()-_+[{]}\\;:,<.>/?~".to_string(),
                     ),
-                    identifier: "caracteres especiais".to_string(),
+                    identifier: LOCALES.lookup(&lang, "complexity-special-characters"),
                 },
             ]),
         }
