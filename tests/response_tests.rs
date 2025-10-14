@@ -59,13 +59,14 @@ async fn validate_responds_400() {
 
     let body_bytes = response.into_body().collect().await.unwrap().to_bytes();
     let body_string = String::from_utf8(body_bytes.to_vec()).unwrap();
+    let body_string = body_string.replace('\u{2068}', "").replace('\u{2069}', ""); // Remove LRI and PDI characters
     let body_response = serde_json::from_str::<PasswordValidationResponse>(&body_string).unwrap();
 
     assert_eq!(
         body_response,
         PasswordValidationResponse::new(
             false,
-            Some("A senha deve conter no mínimo 8 caracter(es)".to_owned())
+            Some("The password must contain at least 8 character(s)".to_owned())
         )
     );
 }
