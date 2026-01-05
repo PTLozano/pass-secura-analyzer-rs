@@ -113,7 +113,7 @@ The `password` field is deserialized into a `SecureString`.
 ```json
 {
   "isValid": false,
-  "message": "A senha deve conter no mínimo 8 caracter(es)"
+  "message": "The password must contain at least 8 character(s)"
 }
 ```
 
@@ -254,27 +254,27 @@ Handler chain creation (order: minimum length, maximum length, minimum repeated,
 Error messages are now localized and adapt based on the configured language. Here are examples:
 
 ### English (en-US)
-| Error Variant | Message |
-| ------------- | ------- |
-| BlackList | The password cannot be used because it is on the list of prohibited passwords |
-| SequentialChar | The password cannot contain sequential characters like "123", "abc" or special ones like "#$%" |
-| InvalidChar(x) | The password cannot contain one or more of the following characters "x" |
-| MaximumCharLength(n) | The password must contain at most n character(s) |
-| MinimumCharLength(n) | The password must contain at least n character(s) |
+| Error Variant        | Message                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| BlackList            | The password cannot be used because it is on the list of prohibited passwords                  |
+| SequentialChar       | The password cannot contain sequential characters like "123", "abc" or special ones like "#$%" |
+| InvalidChar(x)       | The password cannot contain one or more of the following characters "x"                        |
+| MaximumCharLength(n) | The password must contain at most n character(s)                                               |
+| MinimumCharLength(n) | The password must contain at least n character(s)                                              |
 
 ### Portuguese (pt-BR)
-| Error Variant | Message |
-| ------------- | ------- |
-| BlackList | A senha não pode ser utilizada por estar na lista de senhas proibídas |
+| Error Variant  | Message                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| BlackList      | A senha não pode ser utilizada por estar na lista de senhas proibídas                    |
 | SequentialChar | A senha não pode conter caracteres sequenciais como "123", "abc" ou especiais como "#$%" |
-| InvalidChar(x) | A senha não pode conter um ou mais dos seguintes caracteres "x" |
+| InvalidChar(x) | A senha não pode conter um ou mais dos seguintes caracteres "x"                          |
 
 ### Spanish (es)
-| Error Variant | Message |
-| ------------- | ------- |
-| BlackList | La contraseña no se puede usar porque está en la lista de contraseñas prohibidas |
+| Error Variant  | Message                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| BlackList      | La contraseña no se puede usar porque está en la lista de contraseñas prohibidas                  |
 | SequentialChar | La contraseña no puede contener caracteres secuenciales como "123", "abc" o especiales como "#$%" |
-| InvalidChar(x) | La contraseña no puede contener uno o más de los siguientes caracteres "x" |
+| InvalidChar(x) | La contraseña no puede contener uno o más de los siguientes caracteres "x"                        |
 
 *Note: All complexity-related errors follow similar patterns with proper variable interpolation for identifiers and values.*
 
@@ -423,18 +423,18 @@ locales/
 
 ## 15. Known Limitations / Potential Improvements
 
-| Area | Detail / Suggestion |
-|------|----------------------|
-| Handler assembly bug | In `get_validator_handlers`, `ValidateMaximumRepeatedCharHandler` is appended only if `minimum_repeat_char_count.is_some()` (likely should check `maximum_repeat_char_count`). |
-| Sequential logic | Fails when a run is exactly equal to configured limit (e.g., limit=3, sequence of length 3). You may want `>=` instead of `==` or refine semantics. |
-| Repetition semantics | Minimum/maximum repeated char logic inspects only the max count of any single character, not total per class. Might not match typical policies. |
-| No config injection | All policies are static; no per-request override or external config file. |
-| Limited language support | Currently supports 3 languages (en-US, pt-BR, es); could expand to more locales. |
-| No structured error codes | Could add machine-readable codes alongside messages. |
-| Missing tests | Expand unit and integration tests (HTTP tests with `axum::Router`). |
-| Performance | Fine for small scale; for high throughput consider benchmarking. |
-| Security hardening | No rate limiting / audit logging / metrics. |
-| Lack of CI | Add GitHub Actions for lint + test + fmt. |
+| Area                      | Detail / Suggestion                                                                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Handler assembly bug      | In `get_validator_handlers`, `ValidateMaximumRepeatedCharHandler` is appended only if `minimum_repeat_char_count.is_some()` (likely should check `maximum_repeat_char_count`). |
+| Sequential logic          | Fails when a run is exactly equal to configured limit (e.g., limit=3, sequence of length 3). You may want `>=` instead of `==` or refine semantics.                            |
+| Repetition semantics      | Minimum/maximum repeated char logic inspects only the max count of any single character, not total per class. Might not match typical policies.                                |
+| No config injection       | All policies are static; no per-request override or external config file.                                                                                                      |
+| Limited language support  | Currently supports 3 languages (en-US, pt-BR, es); could expand to more locales.                                                                                               |
+| No structured error codes | Could add machine-readable codes alongside messages.                                                                                                                           |
+| Missing tests             | Expand unit and integration tests (HTTP tests with `axum::Router`).                                                                                                            |
+| Performance               | Fine for small scale; for high throughput consider benchmarking.                                                                                                               |
+| Security hardening        | No rate limiting / audit logging / metrics.                                                                                                                                    |
+| Lack of CI                | Add GitHub Actions for lint + test + fmt.                                                                                                                                      |
 
 ---
 
