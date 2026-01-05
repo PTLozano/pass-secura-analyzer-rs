@@ -41,7 +41,7 @@ impl Complexity {
             chain = Some(Box::new(MinRepeatedCharHandler::new(chain)));
         };
 
-        if self.minimum_repeat_char_count.is_some() {
+        if self.maximum_repeat_char_count.is_some() {
             chain = Some(Box::new(MaxRepeatedCharHandler::new(chain)));
         };
 
