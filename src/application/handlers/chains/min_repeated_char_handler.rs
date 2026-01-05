@@ -39,7 +39,7 @@ impl Handler for MinRepeatedCharHandler {
             }
         } else {
             warn!(
-                "Complexidade {} não ativada",
+                "Complexity {} not enabled",
                 complexity.identifier.to_owned()
             );
         }
