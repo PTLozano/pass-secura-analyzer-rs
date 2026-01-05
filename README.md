@@ -1,13 +1,13 @@
-# Cryptovault Analyzer
+# Pass Secura Analyzer
 
-A small Rust service/library that validates password strength and structural constraints via a layered (basic + complexity) rule set exposed through an HTTP endpoint using `axum`.
+A Rust library for analyzing password strength and complexity via a layered (basic + complexity) rule set exposed through an HTTP endpoint using `axum`.
 
 The core goals:
 - Provide a composable validation pipeline (Chain of Responsibility style) for password policies.
 - Offer a default configuration with sane constraints (length, blacklist, invalid chars, sequential char check).
 - Allow per‑character–class "complexities" (lowercase, uppercase, numbers, special characters) with their own constraints.
 
-> NOTE: Error messages are currently written in Portuguese.
+> NOTE: Error messages are now internationalized and support multiple languages (English, Portuguese, and Spanish).
 
 ---
 
@@ -20,20 +20,25 @@ The core goals:
 6. Default Configuration
 7. Complexity Model
 8. Error Messages
-9. Logging
-10. Security Considerations
-11. Project Structure
-12. Design & Patterns
-13. Extending / Customizing
-14. Known Limitations / Potential Improvements
-15. Development Scripts / Commands
-16. License
+9. Internationalization (i18n)
+10. Logging
+11. Security Considerations
+12. Project Structure
+13. Design & Patterns
+14. Extending / Customizing
+15. Known Limitations / Potential Improvements
+16. Development Scripts / Commands
+17. License
 
 ---
 
 ## 1. Features
 
 - Password validation endpoint: `POST /validate`
+- **Internationalization (i18n)** support with multiple languages:
+  - English (en-US) - default
+  - Portuguese (pt-BR) 
+  - Spanish (es)
 - Basic rules:
   - Minimum length
   - Optional maximum length
@@ -68,9 +73,11 @@ By default it binds to:
 http://0.0.0.0:8080
 ```
 
-Override the port:
+Override the port, host, or language:
 ```bash
 PORT=5002 cargo run
+HOST=127.0.0.1 PORT=3000 cargo run  
+LANG=pt-BR cargo run
 ```
 
 Run tests:
@@ -242,23 +249,69 @@ Handler chain creation (order: minimum length, maximum length, minimum repeated,
 
 ---
 
-## 8. Error Messages (Portuguese Samples)
+## 8. Error Messages
 
+Error messages are now localized and adapt based on the configured language. Here are examples:
+
+### English (en-US)
+| Error Variant | Message |
+| ------------- | ------- |
+| BlackList | The password cannot be used because it is on the list of prohibited passwords |
+| SequentialChar | The password cannot contain sequential characters like "123", "abc" or special ones like "#$%" |
+| InvalidChar(x) | The password cannot contain one or more of the following characters "x" |
+| MaximumCharLength(n) | The password must contain at most n character(s) |
+| MinimumCharLength(n) | The password must contain at least n character(s) |
+
+### Portuguese (pt-BR)
 | Error Variant | Message |
 | ------------- | ------- |
 | BlackList | A senha não pode ser utilizada por estar na lista de senhas proibídas |
 | SequentialChar | A senha não pode conter caracteres sequenciais como "123", "abc" ou especiais como "#$%" |
 | InvalidChar(x) | A senha não pode conter um ou mais dos seguintes caracteres "x" |
-| MaximumCharLength(n) | A senha deve conter no máximo n caracter(es) |
-| MinimumCharLength(n) | A senha deve conter no mínimo n caracter(es) |
-| ComplexityMaximumCharLength(id, n) | A senha deve conter no máximo n caracter(es) para id |
-| ComplexityMinimumCharLength(id, n) | A senha deve conter no mínimo n caracter(es) para id |
-| ComplexityMaximumRepeatedCharLength(id, n) | Quantidade máxima de caracteres iguais é de n para id |
-| ComplexityMinimumRepeatedCharLength(id, n) | Quantidade mínima de caracteres iguais é de n para id |
+
+### Spanish (es)
+| Error Variant | Message |
+| ------------- | ------- |
+| BlackList | La contraseña no se puede usar porque está en la lista de contraseñas prohibidas |
+| SequentialChar | La contraseña no puede contener caracteres secuenciales como "123", "abc" o especiales como "#$%" |
+| InvalidChar(x) | La contraseña no puede contener uno o más de los siguientes caracteres "x" |
+
+*Note: All complexity-related errors follow similar patterns with proper variable interpolation for identifiers and values.*
 
 ---
 
-## 9. Logging
+## 9. Internationalization (i18n)
+
+The application now supports multiple languages for error messages and complexity identifiers:
+
+### Supported Languages
+- **English (en-US)** - Default fallback language
+- **Portuguese (pt-BR)** - Brazilian Portuguese  
+- **Spanish (es)** - Latin American Spanish
+
+### Configuration
+Set the language via environment variable:
+```bash
+LANG=en-US cargo run    # English (default)
+LANG=pt-BR cargo run    # Portuguese
+LANG=es cargo run       # Spanish  
+```
+
+### Translation Files
+Fluent templates are located in:
+- `locales/en-US/main.ftl` - English messages
+- `locales/pt-BR/main.ftl` - Portuguese messages  
+- `locales/es/main.ftl` - Spanish messages
+
+### Implementation Details
+- Uses `fluent-templates` for message localization
+- Messages are loaded statically at compilation time
+- Fallback to English if requested language is unavailable
+- Error messages include proper variable interpolation for values and identifiers
+
+---
+
+## 10. Logging
 
 Uses:
 - `log` crate API
@@ -280,7 +333,7 @@ RUST_LOG=debug cargo run
 
 ---
 
-## 10. Security Considerations
+## 11. Security Considerations
 
 - `SecureString` helps prevent accidental exposure; still ensure:
   - No debug formatting of request bodies in production logs.
@@ -292,11 +345,12 @@ RUST_LOG=debug cargo run
 
 ---
 
-## 11. Project Structure
+## 12. Project Structure
 
 ```
 src/
   main.rs                # App bootstrap & HTTP server
+  lib.rs                # Library entry point and app builder
   application/
     handlers/
       routes/            # HTTP route handlers (password endpoint)
@@ -307,11 +361,19 @@ src/
     dtos/                # Request / response objects
     enums.rs             # ValidationError enum & Display impl
     models/              # Config, Settings, Complexity
+      settings.rs        # App configuration and i18n setup
+locales/
+  en-US/               # English translations
+    main.ftl           # Fluent message templates
+  pt-BR/               # Portuguese translations
+    main.ftl           # Fluent message templates  
+  es/                  # Spanish translations
+    main.ftl           # Fluent message templates
 ```
 
 ---
 
-## 12. Design & Patterns
+## 13. Design & Patterns
 
 - Chain of Responsibility:
   - Each complexity builds a linked chain of handlers (`Handler` trait) that can validate one concern and pass along to the next.
@@ -327,7 +389,7 @@ src/
 
 ---
 
-## 13. Extending / Customizing
+## 14. Extending / Customizing
 
 1. Change Default Policy:
    - Edit `impl Default for Config` in `src/domain/models/config.rs`.
@@ -347,14 +409,19 @@ src/
      - Deserialize into `Config`
      - Inject into `validate_password`.
 
-5. Aggregate Errors:
+5. Add New Language Support:
+   - Create a new folder in `locales/` (e.g., `locales/fr/`)
+   - Copy `main.ftl` from an existing language and translate
+   - Language will be automatically available via `LANG` environment variable
+
+6. Aggregate Errors:
    - Right now first failure ends validation.
    - To aggregate:
      - Change return types to collect `Vec<ValidationError>`.
 
 ---
 
-## 14. Known Limitations / Potential Improvements
+## 15. Known Limitations / Potential Improvements
 
 | Area | Detail / Suggestion |
 |------|----------------------|
@@ -362,7 +429,7 @@ src/
 | Sequential logic | Fails when a run is exactly equal to configured limit (e.g., limit=3, sequence of length 3). You may want `>=` instead of `==` or refine semantics. |
 | Repetition semantics | Minimum/maximum repeated char logic inspects only the max count of any single character, not total per class. Might not match typical policies. |
 | No config injection | All policies are static; no per-request override or external config file. |
-| Localization | Only Portuguese messages; consider i18n strategy. |
+| Limited language support | Currently supports 3 languages (en-US, pt-BR, es); could expand to more locales. |
 | No structured error codes | Could add machine-readable codes alongside messages. |
 | Missing tests | Expand unit and integration tests (HTTP tests with `axum::Router`). |
 | Performance | Fine for small scale; for high throughput consider benchmarking. |
@@ -371,7 +438,7 @@ src/
 
 ---
 
-## 15. Development Commands
+## 16. Development Commands
 
 Format:
 ```bash
@@ -395,7 +462,7 @@ cargo test
 
 ---
 
-## 16. License
+## 17. License
 
 MIT (see `Cargo.toml` metadata). Add a dedicated `LICENSE` file for clarity if distributing.
 
@@ -403,10 +470,18 @@ MIT (see `Cargo.toml` metadata). Add a dedicated `LICENSE` file for clarity if d
 
 ## Example cURL
 
+Test with default language (English):
 ```bash
 curl -X POST http://localhost:8080/validate \
   -H "Content-Type: application/json" \
   -d '{"password":"Aa1!Bb2@"}'
+```
+
+Test with Portuguese (start server with `LANG=pt-BR`):
+```bash
+curl -X POST http://localhost:8080/validate \
+  -H "Content-Type: application/json" \
+  -d '{"password":"short"}'
 ```
 
 Possible success:
@@ -414,9 +489,21 @@ Possible success:
 { "isValid": true }
 ```
 
-Failure (e.g., too short):
+Failure examples:
+
+English (LANG=en-US):
+```json
+{ "isValid": false, "message": "The password must contain at least 8 character(s)" }
+```
+
+Portuguese (LANG=pt-BR):
 ```json
 { "isValid": false, "message": "A senha deve conter no mínimo 8 caracter(es)" }
+```
+
+Spanish (LANG=es):
+```json
+{ "isValid": false, "message": "La contraseña debe tener como mínimo 8 carácter(es)" }
 ```
 
 ---
@@ -424,10 +511,12 @@ Failure (e.g., too short):
 ## Future Ideas
 
 - Configurable JSON policy loading (`CONFIG_PATH`)
+- Additional language support (French, German, Chinese, etc.)
 - Metrics (Prometheus exporter)
 - OpenAPI spec generation
 - WebAssembly build for client-side validation
 - Error code enumeration (e.g., `PW_MIN_LEN`, `PW_BLACKLIST`, etc.)
+- Real-time language switching via request headers
 
 ---
 
