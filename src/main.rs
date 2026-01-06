@@ -1,24 +1,21 @@
-use axum::{Router, routing::post};
-use log::info;
+use pass_secura_analyzer::{build_app, domain::models::settings};
+use tracing::info;
 
 pub mod application;
 pub mod domain;
 
-use application::handlers::password_handlers;
-
-const APP_BIND: &str = "0.0.0.0:5002";
-
 #[tokio::main]
 async fn main() {
-    // initialize tracing
     tracing_subscriber::fmt::init();
 
-    // build our application with a route
-    let app = Router::new().route("/api/password/validate", post(password_handlers::validate));
+    let settings = settings::get_app_settings().await;
 
-    info!("Starting server on http://{APP_BIND}");
+    let bind = format!("{}:{}", settings.host, settings.port);
 
-    // run our app with hyper, listening globally on port 5002
-    let listener = tokio::net::TcpListener::bind(APP_BIND).await.unwrap();
+    info!("Starting server on http://{}", bind);
+
+    let app = build_app();
+
+    let listener = tokio::net::TcpListener::bind(bind).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }

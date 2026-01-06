@@ -1,0 +1,13 @@
+complexity-lowercase-letters = letras minúsculas
+complexity-uppercase-letters = letras maiúsculas
+complexity-numbers = números
+complexity-special-characters = caracteres especiais
+error-black-list = A senha não pode ser utilizada por estar na lista de senhas proibídas
+error-sequential-char = A senha não pode conter caracteres sequenciais como "123", "abc" ou especiais como "#$%"
+error-invalid-char = A senha não pode conter um ou mais dos seguintes caracteres "{ $value }"
+error-maximum-char-length = A senha deve conter no máximo { $value } caracter(es)
+error-minimum-char-length = A senha deve conter no mínimo { $value } caracter(es)
+error-complexity-max-char-length = A senha deve conter no máximo { $value } caracter(es) para { $identifier }
+error-complexity-max-repeated-char-length = Quantidade máxima de caracteres iguais é de { $value } para { $identifier }
+error-complexity-min-char-length = A senha deve conter no mínimo { $value } caracter(es) para { $identifier }
+error-complexity-min-repeated-char-length = Quantidade mínima de caracteres iguais é de { $value } para { $identifier }

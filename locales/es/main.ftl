@@ -1,0 +1,13 @@
+complexity-lowercase-letters = letras minúsculas
+complexity-uppercase-letters = letras mayúsculas
+complexity-numbers = números
+complexity-special-characters = caracteres especiales
+error-black-list = La contraseña no se puede usar porque está en la lista de contraseñas prohibidas
+error-sequential-char = La contraseña no puede contener caracteres secuenciales como "123", "abc" o especiales como "#$%"
+error-invalid-char = La contraseña no puede contener uno o más de los siguientes caracteres "{ $value }"
+error-maximum-char-length = La contraseña debe tener como máximo { $value } carácter(es)
+error-minimum-char-length = La contraseña debe tener como mínimo { $value } carácter(es)
+error-complexity-max-char-length = La contraseña debe tener como máximo { $value } carácter(es) para { $identifier }
+error-complexity-max-repeated-char-length = La cantidad máxima de caracteres iguales es { $value } para { $identifier }
+error-complexity-min-char-length = La contraseña debe tener como mínimo { $value } carácter(es) para { $identifier }
+error-complexity-min-repeated-char-length = La cantidad mínima de caracteres iguales es { $value } para { $identifier }
